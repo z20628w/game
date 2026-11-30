@@ -1,0 +1,21 @@
+== diag2 ==
+arm.scale before: (0.01, 0.01, 0.01)
+arm.matrix_world row3: (0.0, 0.0, 0.0, 1.0)
+arm.scale after assign: (0.006438, 0.006438, 0.006438)
+arm.matrix_world row0: (0.006438, 0.0, 0.0, 0.0)
+arm.matrix_world row3: (0.0, 0.0, 0.0, 1.0)
+bone root: world=(0.0, 0.0, 0.0)
+bone Hips: world=(0.0, -0.0147, 0.6173)
+bone LeftUpLeg: world=(0.0543, -0.0169, 0.5906)
+bone LeftFoot: world=(0.0942, 0.0042, 0.0676)
+bone Head: world=(0.0, -0.0043, 1.0466)
+bone Head_end: world=(0.0, -0.0043, 1.0991)
+mesh.matrix_world row0: (1.0, 0.0, 0.0, 0.0)
+mesh.matrix_world row1: (0.0, -0.0, -1.0, 0.0)
+mesh.matrix_world row2: (0.0, 1.0, -0.0, 0.0)
+after apply: mesh.matrix_world = ((1.0, 0.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0), (0.0, 0.0, 0.0, 1.0))
+mesh local bbox after apply: x[-0.362,0.350] y[-0.295,0.306] z[-0.000,1.152]
+ARMATURE_AUTO took 3.0s
+vertex groups: 58
+verts with weights: 0, without: 341020
+top groups: []

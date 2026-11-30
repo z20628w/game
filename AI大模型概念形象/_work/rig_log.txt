@@ -1,0 +1,18 @@
+== rig start ==
+imported FBX
+removed FBX helper objects: 19
+armature: scale=(0.01, 0.01, 0.01) loc=(0.0, 0.0, 0.0)
+armature bones: 58, action: Armature|Armature|5720b280ad4fe629c8347f76a48ba07f_remap
+action frame_range=(1.0, 67.0) name=Armature|Armature|5720b280ad4fe629c8347f76a48ba07f_remap
+imported GLB, meshes: [('Mesh_0', 341020, 497302)]
+mesh world: scale=(1.0, 1.0, 1.0) loc=(0.0, 0.0, 0.0)
+mesh world y range: [-0.2948, 0.3060], height=0.6008
+armature world y range: [-0.2823, 0.0319], height=0.3142
+computed scale factor: 1.912363
+after scale armature y range: [-0.2823, 0.0319]
+parent_set ARMATURE_AUTO done; modifiers=['ARMATURE']
+mesh vertex groups: 58
+scene frames: 1-67, fps=60
+saved blend: D:\my_code\我的学习\AI大模型概念形象\_work\qwen_rigged.blend
+exported GLB: D:\my_code\我的学习\AI大模型概念形象\Qwen\3d模型\Qwen_walk.glb
+== rig done ==

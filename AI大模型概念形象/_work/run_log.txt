@@ -1,0 +1,102 @@
+FBX version: 7400
+== actions ==
+  action: name='Armature|Armature|5720b280ad4fe629c8347f76a48ba07f_remap' frame_range=(1.0, 67.0)
+    layer inspect failed: 'ActionKeyframeStrip' object has no attribute 'frame_start'
+== scene ==
+  frame_start=1 frame_end=250 fps=60
+== mesh details ==
+  mesh: name='arm' verts=7110 polys=7104
+    bbox local: x[-55.45,55.45] y[89.21,150.78] z[-10.10,28.16]
+    groups(36): ['RightArm', 'RightForeArm', 'RightHand', 'right_index1', 'right_index2', 'right_index3', 'right_middle1', 'right_middle2', 'right_middle3', 'right_pinky1', 'right_pinky2', 'right_pinky3']
+    modifiers: ['ARMATURE']
+  mesh: name='body' verts=4571 polys=4568
+    bbox local: x[-18.04,18.04] y[84.12,156.21] z[-12.05,15.06]
+    groups(8): ['Hips', 'Spine', 'Spine1', 'Spine2', 'RightShoulder', 'LeftShoulder', 'Neck', 'Head']
+    modifiers: ['ARMATURE']
+  mesh: name='head' verts=2395 polys=2392
+    bbox local: x[-8.15,8.15] y[148.23,180.45] z[-7.39,13.25]
+    groups(5): ['Spine2', 'RightShoulder', 'LeftShoulder', 'Neck', 'Head']
+    modifiers: ['ARMATURE']
+  mesh: name='leg' verts=6156 polys=6148
+    bbox local: x[-21.73,21.73] y[-0.23,97.18] z[-7.47,20.05]
+    groups(8): ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_L1' verts=382 polys=400
+    bbox local: x[-1.00,1.00] y[-1.00,1.00] z[-1.00,1.00]
+    groups(1): ['LeftForeArm']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_L2' verts=382 polys=400
+    bbox local: x[-1.00,1.00] y[-1.00,1.00] z[-1.00,1.00]
+    groups(1): ['LeftHand']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_L3' verts=382 polys=400
+    bbox local: x[-1.00,1.00] y[-1.00,1.00] z[-1.00,1.00]
+    groups(1): ['LeftArm']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_L4' verts=382 polys=400
+    bbox local: x[-1.00,1.00] y[-1.00,1.00] z[-1.00,1.00]
+    groups(1): ['LeftUpLeg']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_L5' verts=242 polys=256
+    bbox local: x[-1.00,1.00] y[-1.00,1.00] z[-1.00,1.00]
+    groups(1): ['LeftFoot']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_L6' verts=242 polys=256
+    bbox local: x[-1.00,1.00] y[-1.00,1.00] z[-1.00,1.00]
+    groups(1): ['LeftLeg']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_R1' verts=382 polys=400
+    bbox local: x[-120.14,-112.61] y[-9.09,-1.56] z[-50.77,-43.32]
+    groups(1): ['RightForeArm']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_R2' verts=382 polys=400
+    bbox local: x[-83.26,-78.19] y[74.26,79.29] z[-34.20,-29.13]
+    groups(1): ['RightHand']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_R3' verts=382 polys=400
+    bbox local: x[-23.24,-11.33] y[137.15,149.07] z[-9.15,2.77]
+    groups(1): ['RightArm']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_R4' verts=382 polys=400
+    bbox local: x[51.15,66.02] y[63.67,78.53] z[-4.80,10.06]
+    groups(1): ['RightUpLeg']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_R5' verts=242 polys=256
+    bbox local: x[-17.06,-10.89] y[8.30,14.47] z[-2.73,3.46]
+    groups(1): ['RightFoot']
+    modifiers: ['ARMATURE']
+  mesh: name='qiu_R6' verts=242 polys=256
+    bbox local: x[-13.42,-5.03] y[48.81,57.20] z[-1.08,7.33]
+    groups(1): ['RightLeg']
+    modifiers: ['ARMATURE']
+10:52:18 | INFO: Data are loaded, start creating Blender stuff
+10:52:18 | INFO: Blender create Mesh node Mesh_0
+10:52:18 | INFO: glTF import finished in 0.54s
+== after GLB import ==
+  obj: name='arm' type=MESH parent=Armature bbox x[-55.455,55.455] y[89.212,150.784] z[-10.098,28.157] world_scale=(0.01, 0.01, 0.01) loc=(-0.0, -0.0, 0.0)
+  obj: name='Armature' type=ARMATURE parent=None
+  obj: name='body' type=MESH parent=Armature bbox x[-18.042,18.042] y[84.118,156.213] z[-12.047,15.062] world_scale=(0.01, 0.01, 0.01) loc=(-0.0, -0.0, 0.0)
+  obj: name='bodyGrp' type=EMPTY parent=None
+  obj: name='head' type=MESH parent=Armature bbox x[-8.155,8.155] y[148.233,180.452] z[-7.392,13.252] world_scale=(0.01, 0.01, 0.01) loc=(-0.0, -0.0, 0.0)
+  obj: name='leg' type=MESH parent=Armature bbox x[-21.727,21.727] y[-0.228,97.178] z[-7.472,20.053] world_scale=(0.01, 0.01, 0.01) loc=(-0.0, -0.0, 0.0)
+  obj: name='Mesh_0' type=MESH parent=None bbox x[-0.362,0.350] y[-0.000,1.152] z[-0.306,0.295] world_scale=(1.0, 1.0, 1.0) loc=(0.0, 0.0, 0.0)
+  obj: name='qiu_L' type=EMPTY parent=bodyGrp
+  obj: name='qiu_L1' type=MESH parent=Armature bbox x[-1.000,1.000] y[-1.000,1.000] z[-1.000,1.000] world_scale=(0.0377, 0.0377, 0.0377) loc=(0.344, 0.026, 1.208)
+  obj: name='qiu_L2' type=MESH parent=Armature bbox x[-1.000,1.000] y[-1.000,1.000] z[-1.000,1.000] world_scale=(0.0254, 0.0254, 0.0254) loc=(0.478, -0.16, 1.043)
+  obj: name='qiu_L3' type=MESH parent=Armature bbox x[-1.000,1.000] y[-1.000,1.000] z[-1.000,1.000] world_scale=(0.0596, 0.0596, 0.0596) loc=(0.173, 0.032, 1.431)
+  obj: name='qiu_L4' type=MESH parent=Armature bbox x[-1.000,1.000] y[-1.000,1.000] z[-1.000,1.000] world_scale=(0.0743, 0.0743, 0.0743) loc=(0.084, -0.026, 0.917)
+  obj: name='qiu_L5' type=MESH parent=Armature bbox x[-1.000,1.000] y[-1.000,1.000] z[-1.000,1.000] world_scale=(0.0309, 0.0309, 0.0309) loc=(0.146, 0.007, 0.105)
+  obj: name='qiu_L6' type=MESH parent=Armature bbox x[-1.000,1.000] y[-1.000,1.000] z[-1.000,1.000] world_scale=(0.042, 0.042, 0.042) loc=(0.124, -0.031, 0.523)
+  obj: name='qiu_R' type=EMPTY parent=bodyGrp
+  obj: name='qiu_R1' type=MESH parent=Armature bbox x[-120.138,-112.610] y[-9.088,-1.559] z[-50.774,-43.322] world_scale=(0.01, 0.01, 0.01) loc=(-0.0, -0.0, -0.0)
+  obj: name='qiu_R2' type=MESH parent=Armature bbox x[-83.259,-78.187] y[74.263,79.294] z[-34.201,-29.129] world_scale=(0.01, 0.01, 0.01) loc=(0.0, -0.0, -0.0)
+  obj: name='qiu_R3' type=MESH parent=Armature bbox x[-23.243,-11.327] y[137.153,149.069] z[-9.145,2.770] world_scale=(0.01, 0.01, 0.01) loc=(-0.0, -0.0, 0.0)
+  obj: name='qiu_R4' type=MESH parent=Armature bbox x[51.155,66.020] y[63.667,78.533] z[-4.801,10.064] world_scale=(0.01, 0.01, 0.01) loc=(-0.0, -0.0, -0.0)
+  obj: name='qiu_R5' type=MESH parent=Armature bbox x[-17.056,-10.887] y[8.303,14.472] z[-2.731,3.456] world_scale=(0.01, 0.01, 0.01) loc=(-0.0, -0.0, 0.0)
+  obj: name='qiu_R6' type=MESH parent=Armature bbox x[-13.418,-5.033] y[48.811,57.196] z[-1.077,7.332] world_scale=(0.01, 0.01, 0.01) loc=(-0.0, -0.0, -0.0)
+exit=0
+
+Length
+------
+  6398
+

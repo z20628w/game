@@ -1,0 +1,8 @@
+== rig v3 (numpy weights) ==
+scale factor: 0.643764, arm.scale=(0.006438, 0.006438, 0.006438)
+mesh transform applied (rotation/scale)
+verts=341020 bones=58
+  weighted 20000/341020
+  weighted 220000/341020
+numpy weighting done for 341020 verts in 96.6s
+vertices with weight sum != 1: 341020

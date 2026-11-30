@@ -1,0 +1,9 @@
+== workbench geometry check ==
+rendered wb_f1_parented.png: x[-0.359,0.251] y[-0.281,0.808] z[-0.030,0.508]
+unparented mesh, matrix_world = identity
+mesh loc=(0.0, 0.0, 0.0) scale=(1.0, 1.0, 1.0)
+modifier object = Armature
+rendered wb_f1_unparented.png: x[-0.363,0.337] y[-0.263,0.344] z[-0.020,1.134]
+rendered wb_f17_unparented.png: x[-0.366,0.339] y[-0.603,0.162] z[0.003,1.080]
+rendered wb_f34_unparented.png: x[-0.344,0.369] y[-0.703,-0.088] z[-0.019,1.131]
+done

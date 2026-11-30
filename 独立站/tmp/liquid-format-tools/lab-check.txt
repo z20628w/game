@@ -1,0 +1,130 @@
+
+> shopify-capabilities-lab@1.0.0 check
+> shopify theme check --path theme --fail-level error
+
+╭─ info ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  :\my_code\我的学习\独立站\shopify-capabilities-lab\theme\layout\password.l  │
+│  iquid                                                                       │
+│                                                                              │
+│                                                                              │
+│  [warning]: UndefinedObject                                                  │
+│  Unknown object 'scheme_classes' used.                                       │
+│                                                                              │
+│  45  {% assign scheme_classes = scheme_classes | append: ', .color-' |       │
+│  append: scheme.id %}                                                        │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ info ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  :\my_code\我的学习\独立站\shopify-capabilities-lab\theme\layout\theme.liqu  │
+│  id                                                                          │
+│                                                                              │
+│                                                                              │
+│  [warning]: UndefinedObject                                                  │
+│  Unknown object 'scheme_classes' used.                                       │
+│                                                                              │
+│  100  {% assign scheme_classes = scheme_classes | append: ', .color-' |      │
+│  append: scheme.id %}                                                        │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ info ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  :\my_code\我的学习\独立站\shopify-capabilities-lab\theme\sections\main-art  │
+│  icle.liquid                                                                 │
+│                                                                              │
+│                                                                              │
+│  [warning]: VariableName                                                     │
+│  The variable 'anchorId' uses wrong naming format                            │
+│                                                                              │
+│  106  {%- assign anchorId = '#Comments-' | append: article.id -%}            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ info ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  :\my_code\我的学习\独立站\shopify-capabilities-lab\theme\sections\main-lis  │
+│  t-collections.liquid                                                        │
+│                                                                              │
+│                                                                              │
+│  [warning]: VariableName                                                     │
+│  The variable 'moduloResult' uses wrong naming format                        │
+│                                                                              │
+│  24  assign moduloResult = 28 | modulo: section.settings.columns_desktop     │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ info ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  :\my_code\我的学习\独立站\shopify-capabilities-lab\theme\sections\main-pro  │
+│  duct.liquid                                                                 │
+│                                                                              │
+│                                                                              │
+│  [warning]: UnusedAssign                                                     │
+│  The variable 'seo_media' is assigned but not used                           │
+│                                                                              │
+│  761  assign seo_media = product.featured_media                              │
+│                                                                              │
+│                                                                              │
+│  [warning]: UndefinedObject                                                  │
+│  Unknown object 'continue' used.                                             │
+│                                                                              │
+│  617  offset: continue                                                       │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ info ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  :\my_code\我的学习\独立站\shopify-capabilities-lab\theme\sections\main-sea  │
+│  rch.liquid                                                                  │
+│                                                                              │
+│                                                                              │
+│  [warning]: UnusedAssign                                                     │
+│  The variable 'product_settings' is assigned but not used                    │
+│                                                                              │
+│  278  {%- capture product_settings -%}{%- if                                 │
+│  section.settings.product_show_vendor -%}vendor,{%- endif -%}title,price{%-  │
+│   endcapture -%}                                                             │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ info ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  :\my_code\我的学习\独立站\shopify-capabilities-lab\theme\snippets\facets.l  │
+│  iquid                                                                       │
+│                                                                              │
+│                                                                              │
+│  [warning]: LiquidComplexity                                                 │
+│  Liquid complexity is 136, which exceeds the maximum of 120. The decision    │
+│  at line 869 pushed it over the limit. Consider simplifying conditional      │
+│  logic, or moving self-contained decision logic into snippets with the       │
+│  render tag.                                                                 │
+│                                                                              │
+│  869  {% if results.current_vendor or results.current_type %}                │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ info ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  :\my_code\我的学习\独立站\shopify-capabilities-lab\theme\snippets\quick-or  │
+│  der-product-row.liquid                                                      │
+│                                                                              │
+│                                                                              │
+│  [warning]: OrphanedSnippet                                                  │
+│  This snippet is not referenced by any other files                           │
+│                                                                              │
+│  1  {% doc %}                                                                │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ info ───────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  Theme Check Summary.                                                        │
+│                                                                              │
+│  182 files inspected with 9 total offenses found across 8 files.             │
+│  9 warnings.                                                                 │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+

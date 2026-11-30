@@ -1,0 +1,15 @@
+== rig v8 (no parent, modifier only) ==
+mesh transform applied
+  weighted 20000/341020
+  weighted 120000/341020
+  weighted 220000/341020
+  weighted 320000/341020
+weight sums: min=1.000000 max=1.000000
+write took 1.3s
+verts no-weights: 0, weight-sum!=1: 0
+ARMATURE modifier only (no parenting)
+removed object-level fcurves: 9
+saved blend
+exported GLB
+total 6.7s
+== rig v8 done ==

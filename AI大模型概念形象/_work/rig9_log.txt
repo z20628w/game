@@ -1,0 +1,20 @@
+== rig v9 (apply armature scale) ==
+arm.scale after apply: (1.0, 1.0, 1.0)
+bone root world after apply: (0.0, 0.0, 0.0)
+bone Hips world after apply: (0.0, -0.0147, 0.6173)
+bone Head world after apply: (0.0, -0.0043, 1.0466)
+bone Head_end world after apply: (0.0, -0.0043, 1.0991)
+mesh transform applied
+  weighted 20000/341020
+  weighted 120000/341020
+  weighted 220000/341020
+  weighted 320000/341020
+weight sums: min=1.000000 max=1.000000
+write took 1.6s
+verts no-weights: 0
+ARMATURE modifier only
+removed object-level fcurves: 9
+saved blend
+exported GLB
+total 6.5s
+== rig v9 done ==

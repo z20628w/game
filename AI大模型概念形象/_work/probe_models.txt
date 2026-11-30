@@ -1,0 +1,17 @@
+== probe new models ==
+FBX arm.scale: (0.01, 0.01, 0.01)
+FBX bone heads z range: 0.0000 .. 1.7072 (height 1.7072)
+FBX bone heads y range: -0.2702 .. 0.0319
+FBX total bones: 58
+== doubao ==
+  mesh name: tmp97w40kjj.ply, verts: 843122
+  local bbox x[-0.4043,0.4043] y[-0.0000,1.1692] z[-0.1259,0.1267]
+  world bbox x[-0.4043,0.4043] y[-0.1267,0.1259] z[0.0000,1.1692]
+== CYD-Male ==
+  mesh name: Mesh_0, verts: 922383
+  local bbox x[-0.2070,0.2199] y[-0.0000,1.1578] z[-0.1245,0.1241]
+  world bbox x[-0.2070,0.2199] y[-0.1241,0.1245] z[-0.0000,1.1578]
+== CYD-female ==
+  mesh name: Mesh_0, verts: 934977
+  local bbox x[-0.2462,0.2522] y[-0.0000,1.1812] z[-0.1993,0.1800]
+  world bbox x[-0.2462,0.2522] y[-0.1800,0.1993] z[-0.0000,1.1813]

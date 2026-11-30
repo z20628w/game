@@ -1,0 +1,17 @@
+== rig v11 (keep arm scale, no parent, drop location curves) ==
+arm.scale = (0.006438, 0.006438, 0.006438)
+mesh transform applied
+  weighted 20000/341020
+  weighted 120000/341020
+  weighted 220000/341020
+  weighted 320000/341020
+weight sums: min=1.000000 max=1.000000
+write took 1.4s
+verts no-weights: 0
+ARMATURE modifier only (no parent)
+removed object-level: 9, bone-location: 174
+cleared all pose bone locations
+saved blend
+exported GLB
+total 6.1s
+== rig v11 done ==

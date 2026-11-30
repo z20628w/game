@@ -1,0 +1,16 @@
+== rig v2 ==
+armature scale before: (0.01, 0.01, 0.01)
+mesh: Mesh_0 verts=341020 polys=497302
+armature world z range: [0.0000, 1.7887] height=1.7887
+mesh world z range: [-0.0000, 1.1515] height=1.1515
+scale factor = 0.643767
+after scale, armature world z range: [0.0000, 1.7887]
+mesh world x center: -0.0058
+ARMATURE_AUTO done
+modifiers: ['ARMATURE']
+vertex groups: 58
+vertices with no weight group: 341020 / 341020
+frames: 1-67 fps=60
+saved D:\my_code\我的学习\AI大模型概念形象\_work\qwen_rigged.blend
+exported D:\my_code\我的学习\AI大模型概念形象\Qwen\3d模型\Qwen_walk.glb
+== rig v2 done ==

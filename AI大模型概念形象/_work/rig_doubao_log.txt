@@ -1,0 +1,25 @@
+== rig doubao ==
+mesh tmp97w40kjj.ply transform applied, location=(0.0, 0.0, 0.0)
+mesh verts: 843122, height z: 1.1692
+arm.scale = (0.006849, 0.006849, 0.006849) (s=0.684884)
+bone z range: 0.0000 .. 1.1693
+  weighted 20000/843122 (0s)
+  weighted 120000/843122 (0s)
+  weighted 220000/843122 (1s)
+  weighted 320000/843122 (1s)
+  weighted 420000/843122 (1s)
+  weighted 520000/843122 (1s)
+  weighted 620000/843122 (1s)
+  weighted 720000/843122 (2s)
+  weighted 820000/843122 (2s)
+weighting done 2s
+weight sums: min=1.000000 max=1.000000
+write vgroups took 4s
+verts no-weights: 0
+ARMATURE modifier only (no parent)
+removed object-level: 9, bone-location: 174
+cleared all pose bone locations
+saved blend
+exported GLB
+total 14s
+== done ==

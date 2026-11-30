@@ -1,0 +1,5 @@
+== blend render with light ==
+rendered blend2_f1.png: bbox x[-0.359,0.251] y[-0.281,0.808] z[-0.030,0.508] r=0.544
+rendered blend2_f17.png: bbox x[-0.466,0.254] y[-0.598,0.403] z[-0.059,0.198] r=0.501
+rendered blend2_f34.png: bbox x[-0.543,0.344] y[-0.734,-0.018] z[-0.028,0.373] r=0.443
+done

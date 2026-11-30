@@ -1,0 +1,223 @@
+D:\my_code\我的学习\AI大模型概念形象\场景模型\云栖藏书阁\源文件\build_scene.py:68: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\admin\\AppData\\Roaming\\Blender Foundation').
+
+FBX export starting... 'D:\\my_code\\我的学习\\AI大模型概念形象\\场景模型\\云栖藏书阁\\模型\\yunqi-library.fbx'
+export finished in 0.3370 sec.
+INFO Draco mesh compression is available, use library at D:\my_code\我的学习\AI大模型概念形象\场景模型\制作工具\python-packages\bpy\5.1\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+10:03:42 | INFO: Starting glTF 2.0 export
+10:03:42 | INFO: Extracting primitive: Site
+10:03:43 | INFO: Primitives created: 1
+10:03:43 | INFO: Extracting primitive: Platform
+10:03:43 | INFO: Primitives created: 1
+10:03:43 | INFO: Extracting primitive: L1_Floor
+10:03:43 | INFO: Primitives created: 1
+10:03:43 | INFO: Extracting primitive: Entrance
+10:03:43 | INFO: Primitives created: 1
+10:03:43 | INFO: Extracting primitive: L1_Structure
+10:03:43 | INFO: Primitives created: 6
+10:03:43 | INFO: Extracting primitive: L1_Decor
+10:03:43 | INFO: Primitives created: 4
+10:03:43 | INFO: Extracting primitive: L2_Floor
+10:03:43 | INFO: Primitives created: 1
+10:03:43 | INFO: Extracting primitive: L2_Railings
+10:03:43 | INFO: Primitives created: 1
+10:03:43 | INFO: Extracting primitive: L2_Structure
+10:03:43 | INFO: Primitives created: 6
+10:03:43 | INFO: Extracting primitive: L2_Decor
+10:03:43 | INFO: Primitives created: 4
+10:03:43 | INFO: Extracting primitive: L3_Floor
+10:03:43 | INFO: Primitives created: 1
+10:03:43 | INFO: Extracting primitive: L3_Railings
+10:03:43 | INFO: Primitives created: 1
+10:03:43 | INFO: Extracting primitive: L3_Structure
+10:03:43 | INFO: Primitives created: 6
+10:03:43 | INFO: Extracting primitive: L3_Decor
+10:03:43 | INFO: Primitives created: 4
+10:03:43 | INFO: Extracting primitive: L1_Stairs
+10:03:43 | INFO: Primitives created: 2
+10:03:43 | INFO: Extracting primitive: L2_Stairs
+10:03:44 | INFO: Primitives created: 2
+10:03:44 | INFO: Extracting primitive: L1_Furniture
+10:03:44 | INFO: Primitives created: 4
+10:03:44 | INFO: Extracting primitive: L2_Furniture
+10:03:44 | INFO: Primitives created: 4
+10:03:44 | INFO: Extracting primitive: L3_Furniture
+10:03:44 | INFO: Primitives created: 4
+10:03:44 | INFO: Extracting primitive: L1_Eaves
+10:03:44 | INFO: Primitives created: 3
+10:03:44 | INFO: Extracting primitive: L2_Eaves
+10:03:44 | INFO: Primitives created: 3
+10:03:44 | INFO: Extracting primitive: Roof
+10:03:44 | INFO: Primitives created: 3
+10:03:44 | INFO: Extracting primitive: Garden
+10:03:44 | INFO: Primitives created: 5
+10:03:44 | INFO: Extracting primitive: COLLIDER_Site
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_Platform
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L1_Floor
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_Entrance
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L1_Structure
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L2_Floor
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L2_Railings
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L2_Structure
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L3_Floor
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L3_Railings
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L3_Structure
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L1_Stairs
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L2_Stairs
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L1_Furniture
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L2_Furniture
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_L3_Furniture
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: COLLIDER_Garden
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: 云栖藏书阁
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Extracting primitive: Plaque
+10:03:44 | INFO: Primitives created: 1
+10:03:44 | INFO: Finished glTF 2.0 export in 1.9838433265686035 s
+
+10:03:44 | INFO: Starting glTF 2.0 export
+10:03:44 | INFO: Extracting primitive: Site
+10:03:45 | INFO: Primitives created: 1
+10:03:45 | INFO: Extracting primitive: Platform
+10:03:45 | INFO: Primitives created: 1
+10:03:45 | INFO: Extracting primitive: L1_Floor
+10:03:45 | INFO: Primitives created: 1
+10:03:45 | INFO: Extracting primitive: Entrance
+10:03:45 | INFO: Primitives created: 1
+10:03:45 | INFO: Extracting primitive: L1_Structure
+10:03:45 | INFO: Primitives created: 6
+10:03:45 | INFO: Extracting primitive: L1_Decor
+10:03:45 | INFO: Primitives created: 4
+10:03:45 | INFO: Extracting primitive: L2_Floor
+10:03:45 | INFO: Primitives created: 1
+10:03:45 | INFO: Extracting primitive: L2_Railings
+10:03:45 | INFO: Primitives created: 1
+10:03:45 | INFO: Extracting primitive: L2_Structure
+10:03:45 | INFO: Primitives created: 6
+10:03:45 | INFO: Extracting primitive: L2_Decor
+10:03:45 | INFO: Primitives created: 4
+10:03:45 | INFO: Extracting primitive: L3_Floor
+10:03:45 | INFO: Primitives created: 1
+10:03:45 | INFO: Extracting primitive: L3_Railings
+10:03:45 | INFO: Primitives created: 1
+10:03:45 | INFO: Extracting primitive: L3_Structure
+10:03:45 | INFO: Primitives created: 6
+10:03:45 | INFO: Extracting primitive: L3_Decor
+10:03:45 | INFO: Primitives created: 4
+10:03:45 | INFO: Extracting primitive: L1_Stairs
+10:03:46 | INFO: Primitives created: 2
+10:03:46 | INFO: Extracting primitive: L2_Stairs
+10:03:46 | INFO: Primitives created: 2
+10:03:46 | INFO: Extracting primitive: L1_Furniture
+10:03:46 | INFO: Primitives created: 4
+10:03:46 | INFO: Extracting primitive: L2_Furniture
+10:03:46 | INFO: Primitives created: 4
+10:03:46 | INFO: Extracting primitive: L3_Furniture
+10:03:46 | INFO: Primitives created: 4
+10:03:46 | INFO: Extracting primitive: L1_Eaves
+10:03:46 | INFO: Primitives created: 3
+10:03:46 | INFO: Extracting primitive: L2_Eaves
+10:03:46 | INFO: Primitives created: 3
+10:03:46 | INFO: Extracting primitive: Roof
+10:03:46 | INFO: Primitives created: 3
+10:03:46 | INFO: Extracting primitive: Garden
+10:03:46 | INFO: Primitives created: 5
+10:03:46 | INFO: Extracting primitive: COLLIDER_Site
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_Platform
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L1_Floor
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_Entrance
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L1_Structure
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L2_Floor
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L2_Railings
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L2_Structure
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L3_Floor
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L3_Railings
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L3_Structure
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L1_Stairs
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L2_Stairs
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L1_Furniture
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L2_Furniture
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_L3_Furniture
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: COLLIDER_Garden
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: 云栖藏书阁
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Extracting primitive: Plaque
+10:03:46 | INFO: Primitives created: 1
+10:03:46 | INFO: Finished glTF 2.0 export in 2.1076509952545166 s
+D:\my_code\我的学习\AI大模型概念形象\场景模型\云栖藏书阁\源文件\build_scene.py:446: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world=bpy.data.worlds.new('Soft_Daylight'); scene.world=world; world.use_nodes=True
+00:06.031  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:06.078  reports          | WARNING Path 'C:\Windows\Fonts\msyh.ttc' cannot be made relative for Font 'Microsoft YaHei Regular'
+00:06.109  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\admin\.thumbnails\large\blender_52528_79166145135911a37be54b79c4b3c362.png.png"
+
+Info: Saved as "yunqi-library.blend"
+{
+  "名称": "云栖藏书阁",
+  "性质": "原创中式建筑，不是故宫复原",
+  "楼层数": 3,
+  "楼层地坪米": [
+    0.6,
+    4.8,
+    9.0
+  ],
+  "建筑主体尺寸米": [
+    24,
+    20,
+    17.35
+  ],
+  "可视三角形": 271452,
+  "碰撞三角形": 6540,
+  "可视对象数": 25,
+  "碰撞对象数": 17,
+  "材质数": 11,
+  "坐标系": "导出为右手 Y-up，1 单位为 1 米；Cocos 正门位于 +Z 方向",
+  "出生点Cocos": [
+    0,
+    0.1,
+    17.8
+  ],
+  "建议相机局部位置": [
+    0,
+    1.65,
+    0
+  ],
+  "楼梯净宽米": 1.8,
+  "台阶高度米": 0.175,
+  "主门洞宽米": 4.3,
+  "贴图": "4 组 4096×4096 BaseColor、2048×2048 Normal/Roughness；屋瓦为几何细节",
+  "第三方美术资产": "无；所有几何和材质由脚本生成；门额文字使用系统微软雅黑字形"
+}

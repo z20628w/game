@@ -1,0 +1,26 @@
+== rig CYD-Male ==
+mesh Mesh_0 transform applied, location=(0.0, 0.0, 0.0)
+mesh verts: 922383, height z: 1.1578
+arm.scale = (0.006782, 0.006782, 0.006782) (s=0.678195)
+bone z range: 0.0000 .. 1.1578
+  weighted 20000/922383 (0s)
+  weighted 120000/922383 (0s)
+  weighted 220000/922383 (1s)
+  weighted 320000/922383 (1s)
+  weighted 420000/922383 (1s)
+  weighted 520000/922383 (1s)
+  weighted 620000/922383 (1s)
+  weighted 720000/922383 (2s)
+  weighted 820000/922383 (2s)
+  weighted 920000/922383 (2s)
+weighting done 2s
+weight sums: min=1.000000 max=1.000000
+write vgroups took 4s
+verts no-weights: 0
+ARMATURE modifier only (no parent)
+removed object-level: 9, bone-location: 174
+cleared all pose bone locations
+saved blend
+exported GLB
+total 14s
+== done ==

@@ -1,0 +1,90 @@
+== rig v6 (no root, limb thresholds) ==
+mesh transform applied
+bones: 58, excluded: ['root'], valid: 57
+verts=341020
+  weighted 20000/341020
+  weighted 40000/341020
+  weighted 60000/341020
+  weighted 80000/341020
+  weighted 100000/341020
+  weighted 120000/341020
+  weighted 140000/341020
+  weighted 160000/341020
+  weighted 180000/341020
+  weighted 200000/341020
+  weighted 220000/341020
+  weighted 240000/341020
+  weighted 260000/341020
+  weighted 280000/341020
+  weighted 300000/341020
+  weighted 320000/341020
+  weighted 340000/341020
+  weighted 341020/341020
+weight sums: min=1.000000 max=1.000000
+  group root: 0 (skip)
+  group Hips (1): 248779 verts
+  group Spine (2): 252220 verts
+  group Spine1 (3): 195649 verts
+  group Spine2 (4): 162227 verts
+  group RightShoulder (5): 23031 verts
+  group RightArm (6): 33179 verts
+  group RightForeArm (7): 29101 verts
+  group RightHand (8): 15629 verts
+  group RightHand_end (9): 7467 verts
+  group right_index1 (10): 23 verts
+  group right_index2: 0 (skip)
+  group right_index3 (12): 7 verts
+  group right_middle1: 0 (skip)
+  group right_middle2: 0 (skip)
+  group right_middle3: 0 (skip)
+  group right_pinky1: 0 (skip)
+  group right_pinky2: 0 (skip)
+  group right_pinky3: 0 (skip)
+  group right_ring1: 0 (skip)
+  group right_ring2: 0 (skip)
+  group right_ring3: 0 (skip)
+  group right_thumb1 (22): 1775 verts
+  group right_thumb2 (23): 1289 verts
+  group right_thumb3 (24): 1013 verts
+  group LeftShoulder (25): 19772 verts
+  group LeftArm (26): 28645 verts
+  group LeftForeArm (27): 28423 verts
+  group LeftHand (28): 15525 verts
+  group LeftHand_end (29): 8388 verts
+  group left_index1: 0 (skip)
+  group left_index2: 0 (skip)
+  group left_index3 (32): 145 verts
+  group left_middle1: 0 (skip)
+  group left_middle2: 0 (skip)
+  group left_middle3 (35): 79 verts
+  group left_pinky1: 0 (skip)
+  group left_pinky2: 0 (skip)
+  group left_pinky3: 0 (skip)
+  group left_ring1: 0 (skip)
+  group left_ring2: 0 (skip)
+  group left_ring3: 0 (skip)
+  group left_thumb1 (42): 2161 verts
+  group left_thumb2 (43): 2110 verts
+  group left_thumb3 (44): 2330 verts
+  group Neck (45): 30864 verts
+  group Head (46): 20946 verts
+  group Head_end (47): 13540 verts
+  group LeftUpLeg (48): 58776 verts
+  group LeftLeg (49): 36034 verts
+  group LeftFoot (50): 8183 verts
+  group LeftToeBase (51): 5706 verts
+  group LeftToeBase_end (52): 5591 verts
+  group RightUpLeg (53): 53417 verts
+  group RightLeg (54): 32752 verts
+  group RightFoot (55): 8191 verts
+  group RightToeBase (56): 5683 verts
+  group RightToeBase_end (57): 5430 verts
+write took 1.3s
+verts with no weights: 0
+verts weight-sum!=1: 0, max groups/vertex: 4
+group counts top: [('Spine', 252220), ('Hips', 248779), ('Spine1', 195649), ('Spine2', 162227), ('LeftUpLeg', 58776), ('RightUpLeg', 53417), ('LeftLeg', 36034), ('RightArm', 33179), ('RightLeg', 32752), ('Neck', 30864), ('RightForeArm', 29101), ('LeftArm', 28645), ('LeftForeArm', 28423), ('RightShoulder', 23031)]
+parented + ARMATURE modifier
+saved blend
+exported GLB
+total 6.5s
+== rig v6 done ==

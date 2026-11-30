@@ -1,0 +1,12 @@
+== v10 blend direct ==
+arm scale=(0.00644, 0.00644, 0.00644) loc=(0.0, 0.0, 0.0) rot=(0.0, 0.0, 0.0)
+action: Armature|Armature|5720b280ad4fe629c8347f76a48ba07f_remap
+modifier: ['ARMATURE']
+frame 0: x[-0.363,0.337] y[-0.263,0.344] z[-0.020,1.134]
+frame 1: x[-0.363,0.337] y[-0.263,0.344] z[-0.020,1.134]
+frame 17: x[-0.375,0.330] y[-0.404,0.361] z[0.052,1.129]
+frame 34: x[-0.368,0.345] y[-0.267,0.348] z[-0.018,1.131]
+frame 67: x[-0.363,0.337] y[-0.263,0.344] z[-0.020,1.134]
+rendered v10_blend_f1.png r=0.577
+rendered v10_blend_f34.png r=0.575
+done

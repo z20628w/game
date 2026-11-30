@@ -1,0 +1,20 @@
+== diag ==
+arm.matrix_world =
+  row0 (0.01, 0.0, 0.0, 0.0)
+  row1 (0.0, 0.01, 0.0, 0.0)
+  row2 (0.0, -0.0, 0.01, 0.0)
+  row3 (0.0, 0.0, 0.0, 1.0)
+bone root: local head=(0.0, 0.0, 0.0) -> world=(0.0, 0.0, 0.0)
+bone Hips: local head=(0.0, -2.281, 95.897) -> world=(0.0, -0.0228, 0.959)
+bone LeftUpLeg: local head=(8.442, -2.632, 91.741) -> world=(0.0844, -0.0263, 0.9174)
+bone LeftFoot: local head=(14.636, 0.651, 10.507) -> world=(0.1464, 0.0065, 0.1051)
+bone Head: local head=(0.0, -0.663, 162.575) -> world=(0.0, -0.0066, 1.6258)
+bone Head_end: local head=(0.0, -0.663, 170.725) -> world=(0.0, -0.0066, 1.7072)
+FBX meshes world bbox: x[-0.555,0.555] y[-0.282,0.120] z[-0.002,1.805]
+mesh.matrix_world =
+  row0 (1.0, 0.0, 0.0, 0.0)
+  row1 (0.0, -0.0, -1.0, 0.0)
+  row2 (0.0, 1.0, -0.0, 0.0)
+  row3 (0.0, 0.0, 0.0, 1.0)
+GLB mesh world bbox: x[-0.362,0.350] y[-0.295,0.306] z[-0.000,1.152]
+GLB mesh local bbox: x[-0.362,0.350] y[-0.000,1.152] z[-0.306,0.295]

@@ -1,0 +1,12 @@
+== blend direct check ==
+arm loc=(0.0, 0.0, 0.0) rot=(0.0, 0.0, 0.0) scale=(0.00644, 0.00644, 0.00644)
+action present: Armature|Armature|5720b280ad4fe629c8347f76a48ba07f_remap
+frame 0: x[-0.359,0.251] y[-0.281,0.808] z[-0.030,0.508]
+frame 1: x[-0.359,0.251] y[-0.281,0.808] z[-0.030,0.508]
+frame 17: x[-0.466,0.254] y[-0.598,0.403] z[-0.059,0.198]
+frame 34: x[-0.543,0.344] y[-0.734,-0.018] z[-0.028,0.373]
+frame 67: x[-0.359,0.251] y[-1.164,-0.076] z[-0.030,0.508]
+rest (modifier off): x[-0.002,0.002] y[-0.002,0.002] z[-0.000,0.007]
+rendered blend_f1.png radius=0.544
+rendered blend_f34.png radius=0.443
+done
