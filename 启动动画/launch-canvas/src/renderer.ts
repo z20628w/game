@@ -1,6 +1,7 @@
 import { escapeHTML as e, icon, toast } from './ui'
 import { openAddGroup } from './components/add-group'
 import { openGallery } from './components/gallery'
+import { openMediaPicker } from './components/media-picker'
 import { openCalibration, calibrationSummary } from './components/calibration'
 import { parseGallerySource, gallerySource, galleryThumbnail, galleryThemes, galleryDuration } from './catalog'
 import { mediaKind, mediaURL, type Snapshot, type Profile, type Slot } from './shared'
@@ -43,7 +44,20 @@ function bind() {
   on('#shortcut', () => void action(async () => { await save(false); await window.studio.shortcut(selected); toast('桌面快捷方式已创建，以后从这个入口启动即可') }))
   on('#launch', () => void action(async () => { await save(false); await window.studio.launch(selected) }))
   on('#preview', () => void action(async () => { await save(false); await window.studio.preview(selected, slot) }))
-  on('#import-media', () => void action(async () => { const asset = await window.studio.importMedia(); if (asset && draft) { snapshot.database.assets.push(asset); draft[slot].source = 'asset:' + asset.id; modified(); render() } }))
+  on('#import-media', () => {
+    if (!draft) return
+    openMediaPicker({
+      assets: snapshot.database.assets, source: draft[slot].source, title: meta[slot].title,
+      onGallery: () => document.querySelector<HTMLButtonElement>('#open-gallery')?.click(),
+      onChoose: (asset, durationMs) => {
+        if (!draft) return
+        draft[slot].source = 'asset:' + asset.id
+        if (slot !== 'background' && durationMs) draft[slot].durationMs = Math.min(60000, Math.max(500, durationMs))
+        modified()
+        render()
+      }
+    })
+  })
   on('#open-gallery', () => { if (!draft) return; openGallery(draft.id, slot, (theme, all) => {
     if (!draft) return
     for (const key of (all ? ['cold','warm','background'] : [slot]) as Slot[]) {
