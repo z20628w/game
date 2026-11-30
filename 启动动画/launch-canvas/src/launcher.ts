@@ -50,13 +50,24 @@ export class Launcher {
     if(!profile.background.enabled)throw Error('请先在软件背景中启用并保存背景设置')
     const session=await this.session(profile)
     if(!session)throw Error('本次运行没有可用的背景接口。请在目标软件中保存需要保留的文件并手动完整退出该软件，再进行冷启动验证；无需重新保存启幕配置')
+    const client = await this.attachBackground(profile, session, false)
+    if (!client) throw Error('没有找到匹配的背景页面，需要单独适配页面规则')
+    client.close()
+  }
+  private async attachBackground(profile: Profile, session: SessionRecord, hold: boolean): Promise<CDP | undefined> {
     const targets=await (await fetch('http://127.0.0.1:'+session.port+'/json/list',{signal:AbortSignal.timeout(2000)})).json() as Target[]
     const target=selectPage(targets,profile.adapter.pagePrefix)
-    if(!target)throw Error('没有找到匹配的背景页面，需要单独适配页面规则')
+    if(!target)return
     const url=new URL(target.webSocketDebuggerUrl)
     if(url.hostname!=='127.0.0.1'||Number(url.port)!==session.port)throw Error('背景接口归属不匹配')
     const client=await connect(url.href)
-    try{await applyBackground(client,profile,this.resources,this.store)}finally{client.close()}
+    try {
+      await applyBackground(client,profile,this.resources,this.store,hold)
+      return client
+    } catch (error) {
+      client.close()
+      throw error
+    }
   }
   async removeUnsupportedBackground(profile:Profile){
     const file=join(this.store.directory,'runtime',profile.id+'.json')
@@ -305,9 +316,8 @@ export class Launcher {
               if (await this.verifyPort(activeSession.port, monitored)) {
                 // 即使本次背景加载失败，也保留经过归属校验的接口，供下次恢复重试。
                 await writeFile(join(this.store.directory, 'runtime', profile.id + '.json'), JSON.stringify(activeSession))
-                const targets = await (await fetch('http://127.0.0.1:' + activeSession.port + '/json/list', { signal: AbortSignal.timeout(1500) })).json() as Target[]
-                const target = selectPage(targets, profile.adapter.pagePrefix)
-                if (target) { const url = new URL(target.webSocketDebuggerUrl); if (url.hostname !== '127.0.0.1' || Number(url.port) !== activeSession.port) throw Error('页面接口地址不匹配'); client = await connect(url.href); await applyBackground(client, profile, this.resources, this.store, !!player); break }
+                client = await this.attachBackground(profile, activeSession, !!player)
+                if (client) break
               }
               await delay(180)
             }
@@ -361,6 +371,20 @@ export class Launcher {
           await delay(16)
         }
         if (!player.window.isDestroyed()) player.window.destroy()
+      }
+      // WorkBuddy 可能在动画期间重建页面。窗口已置前后，重新核验接口并补载背景。
+      if (!client && backgroundNote && activeSession && profile.adapter.kind === 'electron' && profile.background.enabled) {
+        try {
+          if (await this.verifyPort(activeSession.port, monitored)) {
+            client = await this.attachBackground(profile, activeSession, false)
+            if (client) {
+              await writeFile(join(this.store.directory, 'runtime', profile.id + '.json'), JSON.stringify(activeSession))
+              backgroundNote = ''
+            }
+          }
+        } catch (error) {
+          backgroundNote = '窗口已打开，背景重试未成功：' + (error as Error).message
+        }
       }
       const windowBounds=Object.fromEntries((['x','y','width','height','clientX','clientY','clientWidth','clientHeight'] as const).map(key=>[key,finalState[key]]))
       await writeFile(historyFile, JSON.stringify({ executable, completedAt: new Date().toISOString(),windowBounds }))

@@ -54,7 +54,7 @@ function observeFrames(video: HTMLVideoElement) {
     if (disposed) return
     frameCallbacks.set(video, video.requestVideoFrameCallback(decoded))
     // 自定义长视频允许按用户时长裁切；内置成片始终原速播放到真实结束。
-    if (video === media && !data.videoTimeline && data.slot !== 'background' && frame.mediaTime * 1000 >= data.durationMs) void finish()
+    if (video === media && !data.videoTimeline && !data.source.startsWith('curated:') && data.slot !== 'background' && frame.mediaTime * 1000 >= data.durationMs) void finish()
   }
   frameCallbacks.set(video, video.requestVideoFrameCallback(decoded))
 }

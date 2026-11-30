@@ -1,3 +1,4 @@
+import { resolveCurated } from './curated'
 export type Slot = 'cold' | 'warm' | 'background'
 export type AdapterKind = 'codex' | 'electron' | 'native'
 export type Capability = 'supported' | 'candidate' | 'unavailable'
@@ -56,6 +57,8 @@ export function newProfile(adapter: Adapter, name: string): Profile {
 }
 export function mediaURL(source: string): string { return 'lc-media://asset/' + encodeURIComponent(source) }
 export function mediaKind(source: string, assets: Asset[]): 'legacy' | 'image' | 'video' {
+  const item = resolveCurated(source)
+  if (item) return item.part === 'cold' || item.part === 'warm' ? 'video' : 'image'
   if (source === 'builtin:cold') return 'legacy'
   if (source === 'builtin:eye') return 'video'
   return assets.find(asset => 'asset:' + asset.id === source)?.kind ?? 'image'

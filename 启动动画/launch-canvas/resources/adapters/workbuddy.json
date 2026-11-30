@@ -4,10 +4,12 @@
   "pagePath": "resources/app.asar/renderer/index.html",
   "selectors": [
     "#root",
+    "#root .layout-window-frame__body",
     ".teams-container",
     ".teams-grid-scroll-content",
     "[class^=\"_gridView_\"]",
     "[class^=\"_gridViewItem_\"]",
-    ".conversation-shell"
+    ".conversation-shell",
+    ".wb-home-route"
   ]
 }

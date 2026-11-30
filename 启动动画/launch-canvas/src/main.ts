@@ -10,6 +10,7 @@ import { parseManifest, safeShortcutName } from './domain'
 import { sourcePath, mimeTypes } from './background'
 import { newProfile, type Profile, type Snapshot, type Slot, type LaunchEvent } from './shared'
 import { galleryThemes, gallerySource, galleryDuration } from './catalog'
+import { curatedThemes, curatedSource, curatedDuration } from './curated'
 import { classicStartupHTML } from './classic-startup'
 import { Calibration } from './calibration'
 import { configureBackgroundPolicy, enforceBackgroundPolicy, enforceProfileBackground } from './background-policy'
@@ -117,11 +118,13 @@ function registerIPC() {
   handle('launch', async (id: string) => { if(calibration.busy(id))throw Error('请等待校准操作完成');await launcher.launch(getProfile(id)) })
   handle('preview', async (id: string, slot: Slot) => { if (!['cold', 'warm', 'background'].includes(slot)) throw Error('预览类型无效'); await launcher.preview(getProfile(id), slot) })
   handle('preview-theme', async (id: string, themeId: string, slot: Slot) => {
-    if (!galleryThemes.some(theme => theme.id === themeId) || !['cold','warm','background'].includes(slot)) throw Error('图库主题无效')
-    const profile = structuredClone(getProfile(id)); profile[slot].source = gallerySource(themeId, slot)
-    profile[slot].durationMs = galleryDuration(themeId,slot)
+    const curated = curatedThemes.find(theme => theme.id === themeId)
+    if ((!curated && !galleryThemes.some(theme => theme.id === themeId)) || !['cold','warm','background'].includes(slot)) throw Error('图库主题无效')
+    const profile = structuredClone(getProfile(id)); profile[slot].source = curated ? curatedSource(curated, slot) : gallerySource(themeId, slot)
+    profile[slot].durationMs = curated ? curatedDuration(curated, slot) : galleryDuration(themeId,slot)
+    if (curated) profile[slot].fit = 'cover'
     // 图库预览使用所选主题整套衔接，避免片尾混入软件当前绑定的另一角色。
-    profile.background.source = gallerySource(themeId, 'background')
+    profile.background.source = curated ? curatedSource(curated,'background') : gallerySource(themeId, 'background')
     profile.background.durationMs = galleryDuration(themeId, 'background')
     profile.background.fit = profile[slot].fit
     await launcher.preview(profile, slot)

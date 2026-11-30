@@ -1,20 +1,61 @@
-import { galleryThemes, galleryThumbnail, type GalleryTheme } from '../catalog'
+import { curatedThemes, curatedSource, curatedDuration, slotNames, type CuratedTheme } from '../curated'
+import { mediaURL, slots, type Slot } from '../shared'
 import { escapeHTML as e, icon, toast } from '../ui'
-import type { Slot } from '../shared'
-import { getVideoTheme } from '../video-catalog'
-export function openGallery(profileId: string, currentSlot: Slot, onApply: (theme: GalleryTheme, all: boolean) => void, backgroundAllowed=true) {
-  const dialog=document.createElement('dialog');dialog.className='gallery-dialog'
-  const slotNames={cold:'冷启动动画',warm:'恢复动画',background:'软件背景'}
-  const videoCount=galleryThemes.filter(theme=>getVideoTheme(theme.id)).length
-  let selected=galleryThemes[0], filter='全部', query='', playing=false
-  dialog.innerHTML=`<div class="dialog-top"><div><span class="eyebrow">THEME COLLECTION · ${galleryThemes.length} SETS</span><h2>为软件选一套新形象</h2><p class="muted">经典银白龙娘 · 12 个 AI 双画风 · 8 套动态场景${videoCount ? ` · ${videoCount} 套连续视频` : ''}</p></div><button class="icon-button" data-close aria-label="关闭图库">${icon('close')}</button></div><div class="gallery-tools"><input id="gallery-search" placeholder="搜索 AI 名称或主题" aria-label="搜索图库"><div class="gallery-filters">${['全部','连续视频','经典原版','二次元','插画风','3D 卡通','场景'].map(name=>`<button class="button subtle" data-filter="${name}">${name}</button>`).join('')}</div></div><div class="gallery-grid"></div><div class="gallery-detail"></div><footer class="dialog-footer"><button class="button subtle" data-close>取消</button><button class="button secondary" id="apply-one">只替换${slotNames[currentSlot]}</button><button class="button primary" id="apply-all">应用整套</button></footer>`
-  document.body.append(dialog);dialog.showModal()
-  function detail(){const video=getVideoTheme(selected.id);const panel=dialog.querySelector('.gallery-detail')!;panel.innerHTML=`<div><strong>${e(selected.name)}</strong><span>${e(selected.style)} · ${video?'连续视频 · 原速播放':selected.preset?'最初版本素材与动画':selected.group==='AI 拟人'?'原创演绎，非官方角色':'程序生成动态场景'}</span><p>${e(selected.description)}</p>${video ? `<p class="muted">冷启动 ${(video.cold.durationMs/1000).toFixed(1)} 秒 · 恢复 ${(video.warm.durationMs/1000).toFixed(1)} 秒 · 背景循环，整套使用可连续衔接。</p>` : ''}</div><div class="gallery-preview-buttons">${(['cold','warm','background'] as Slot[]).map(slot=>`<button class="button secondary" data-preview="${slot}" ${playing||(slot==='background'&&!backgroundAllowed)?'disabled':''}>${icon('play',14)}${slotNames[slot]}</button>`).join('')}</div>`;panel.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach(button=>button.addEventListener('click',async()=>{if(playing)return;playing=true;detail();try{await window.studio.previewTheme(profileId,selected.id,button.dataset.preview as Slot)}catch(error){toast((error as Error).message,true)}finally{playing=false;if(dialog.isConnected)detail()}}))}
-  function render(){const list=galleryThemes.filter(theme=>(filter==='全部'||(filter==='连续视频'?!!getVideoTheme(theme.id):filter==='场景'?theme.group==='场景':theme.style===filter))&&(theme.name+theme.style+theme.description).toLowerCase().includes(query.toLowerCase()));dialog.querySelector('.gallery-grid')!.innerHTML=list.map(theme=>`<button class="gallery-card ${theme.id===selected.id?'selected':''}" data-theme="${theme.id}" aria-pressed="${theme.id===selected.id}"><img src="${e(galleryThumbnail(theme))}" loading="lazy" alt="${e(theme.name)}"><span class="gallery-style">${e(theme.style)}</span><strong>${e(theme.name)}</strong><small>${getVideoTheme(theme.id) ? '连续视频 · ' : ''}${backgroundAllowed ? '冷启动 · 恢复 · 动态背景' : '冷启动 · 恢复 · 背景已禁用'}</small></button>`).join('')||'<p class="muted">没有找到匹配的主题</p>';dialog.querySelectorAll<HTMLElement>('[data-theme]').forEach(button=>button.addEventListener('click',()=>{selected=galleryThemes.find(theme=>theme.id===button.dataset.theme)!;render();detail()}));dialog.querySelectorAll<HTMLElement>('[data-filter]').forEach(button=>button.classList.toggle('active',button.dataset.filter===filter))}
-  dialog.querySelector('#gallery-search')!.addEventListener('input',event=>{query=(event.target as HTMLInputElement).value;render()})
-  dialog.querySelectorAll<HTMLElement>('[data-filter]').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.filter!;render()}))
-  dialog.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>dialog.close()))
-  dialog.querySelector('#apply-all')!.addEventListener('click',()=>{onApply(selected,true);dialog.close()})
-  dialog.querySelector('#apply-one')!.addEventListener('click',()=>{onApply(selected,false);dialog.close()})
-  dialog.addEventListener('close',()=>dialog.remove());render();detail()
+
+export function openGallery(profileId: string, currentSlot: Slot, onApply: (theme: CuratedTheme, all: boolean) => void, backgroundAllowed = true) {
+  const dialog = document.createElement('dialog')
+  dialog.className = 'gallery-dialog'
+  dialog.setAttribute('aria-labelledby', 'theme-gallery-title')
+  const categories = ['全部', ...new Set(curatedThemes.map(theme => theme.category))]
+  dialog.innerHTML = `<div class="dialog-top"><h2 id="theme-gallery-title">主题图库</h2><button class="icon-button" data-close aria-label="关闭图库">${icon('close')}</button></div>
+    <div class="gallery-tools"><input id="gallery-search" type="search" placeholder="搜索主题或作者" aria-label="搜索主题或作者"><div class="gallery-filters">
+    ${categories.map(category => `<button class="button subtle" data-filter="${e(category)}">${e(category)}</button>`).join('')}</div></div>
+    <div class="gallery-grid"></div><div class="gallery-detail"></div><footer class="dialog-footer">
+    <button class="button subtle" data-close>取消</button><button class="button secondary" id="apply-one">只替换${slotNames[currentSlot]}</button>
+    <button class="button primary" id="apply-all">应用整套</button></footer>`
+  const list = dialog.querySelector<HTMLElement>('.gallery-grid')!
+  const detail = dialog.querySelector<HTMLElement>('.gallery-detail')!
+  const search = dialog.querySelector<HTMLInputElement>('#gallery-search')!
+  const applyOne = dialog.querySelector<HTMLButtonElement>('#apply-one')!
+  const applyAll = dialog.querySelector<HTMLButtonElement>('#apply-all')!
+  let category = '全部', selected: CuratedTheme | undefined, playing = false
+  function renderDetail() {
+    applyOne.disabled = !selected || playing || (currentSlot === 'background' && !backgroundAllowed)
+    applyAll.disabled = !selected || playing
+    if (!selected) { detail.replaceChildren(); return }
+    detail.innerHTML = `<div><strong>${e(selected.name)}</strong><p>冷启动原片 ${(selected.coldMs/1000).toFixed(1)} 秒 · 恢复 ${(selected.warmMs/1000).toFixed(1)} 秒 · ${e(selected.backgroundLabel)}</p></div>
+      <div class="gallery-preview-buttons">${slots.map(slot => `<button class="button secondary" data-preview="${slot}" ${playing || (slot === 'background' && !backgroundAllowed) ? 'disabled' : ''}>${icon('play',14)}${slotNames[slot]}</button>`).join('')}</div>`
+    detail.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach(button => button.onclick = async () => {
+      if (!selected || playing) return
+      playing = true
+      renderDetail()
+      try { await window.studio.previewTheme(profileId, selected.id, button.dataset.preview as Slot) }
+      catch (error) { toast((error as Error).message,true) }
+      finally { playing = false; if (dialog.open) renderDetail() }
+    })
+  }
+  function renderList() {
+    const query = search.value.trim().toLowerCase()
+    const visible = curatedThemes.filter(theme => (category === '全部' || theme.category === category) && theme.name.toLowerCase().includes(query))
+    if (!visible.some(theme => theme.id === selected?.id)) selected = visible[0]
+    list.innerHTML = visible.map(theme => `<button class="gallery-card ${theme === selected ? 'selected' : ''}" data-theme="${e(theme.id)}" aria-pressed="${theme === selected}">
+      <img src="${e(mediaURL(curatedSource(theme,'poster')))}" loading="lazy" alt=""><span class="gallery-style">${e(theme.category)}</span><strong>${e(theme.name)}</strong></button>`).join('') || '<p class="muted">没有匹配的主题</p>'
+    list.querySelectorAll<HTMLButtonElement>('[data-theme]').forEach(button => button.onclick = () => {
+      selected = visible.find(theme => theme.id === button.dataset.theme)
+      renderList()
+      list.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({preventScroll:true})
+    })
+    dialog.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === category))
+    renderDetail()
+  }
+  search.oninput = renderList
+  dialog.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button => button.onclick = () => { category = button.dataset.filter!; renderList() })
+  dialog.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(button => button.onclick = () => dialog.close())
+  function apply(all: boolean) { if (selected) { onApply(selected, all); dialog.close() } }
+  applyOne.onclick = () => apply(false)
+  applyAll.onclick = () => apply(true)
+  dialog.addEventListener('close', () => dialog.remove(), { once:true })
+  document.body.append(dialog)
+  renderList()
+  dialog.showModal()
 }

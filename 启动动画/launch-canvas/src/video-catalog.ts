@@ -1,5 +1,6 @@
 import manifest from '../resources/gallery/video-manifest.json'
 import type { Profile, Slot } from './shared'
+import { curatedDuration, resolveCurated } from './curated'
 
 export interface VideoClip { file: string; durationMs: number }
 export interface VideoTheme {
@@ -54,12 +55,18 @@ export function resolveVideoSource(source: string, themes = videoThemes): VideoS
   return theme && slot ? { ...theme[slot], themeId: themeId!, slot, handoffSeconds: theme.handoffSeconds, background: { ...theme.background } } : null
 }
 
-/** 视频使用自身时长，保留原主题标识、绑定、显现程度及用户导入素材。 */
+/** 内置主题使用当前成片时长。 */
 export function synchronizeVideoDurations(profile: Profile, themes = videoThemes) {
   let changed = false
   for (const slot of ['cold', 'warm'] as const) {
-    const media = profile[slot], video = media && resolveVideoSource(media.source, themes)
-    if (video && media.durationMs !== video.durationMs) { media.durationMs = video.durationMs; changed = true }
+    const media = profile[slot]
+    if (!media) continue
+    const curated = resolveCurated(media.source)
+    const duration = curated?.part === slot ? curatedDuration(curated.theme, slot) : resolveVideoSource(media.source, themes)?.durationMs
+    if (duration !== undefined && media.durationMs !== duration) {
+      media.durationMs = duration
+      changed = true
+    }
   }
   return changed
 }

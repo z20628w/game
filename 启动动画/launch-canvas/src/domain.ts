@@ -1,6 +1,7 @@
 import { isAbsolute, resolve, dirname } from 'node:path'
 import type { Profile, Adapter, Database } from './shared'
 import { parseGallerySource } from './catalog'
+import { resolveCurated } from './curated'
 const uuid = /^[a-f0-9-]{36}$/i
 function text(value: unknown, max: number): value is string { return typeof value === 'string' && value.length <= max && !value.includes('\0') }
 export function validateAdapter(value: Adapter): Adapter {
@@ -23,7 +24,7 @@ export function validateProfile(profile: Profile, database: Database): Profile {
     const media = copy[slot]
     if (!media || !['cover', 'contain'].includes(media.fit) || typeof media.enabled !== 'boolean' || !Number.isFinite(media.opacity) || media.opacity < 0 || media.opacity > 100) throw Error('媒体设置无效')
     const gallery = parseGallerySource(media.source)
-    const known = ['builtin:cold', 'builtin:eye', 'builtin:background'].includes(media.source) || (gallery && gallery.slot === slot) || database.assets.some(asset => media.source === 'asset:' + asset.id)
+    const known = resolveCurated(media.source)?.part === slot || ['builtin:cold', 'builtin:eye', 'builtin:background'].includes(media.source) || (gallery && gallery.slot === slot) || database.assets.some(asset => media.source === 'asset:' + asset.id)
     if (!known || (slot === 'background' && media.source === 'builtin:cold')) throw Error('请选择有效的媒体素材')
     if (!Number.isFinite(media.durationMs) || (slot !== 'background' && (media.durationMs < 500 || media.durationMs > 60000))) throw Error('动画时长应为 0.5–60 秒')
   }

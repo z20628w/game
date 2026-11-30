@@ -35,7 +35,7 @@ export async function enforceBackgroundPolicy(adapter:Adapter,codex=officialCode
         if(identity.workbuddy){
           copy.kind='electron';copy.capability='supported';copy.pagePrefix=pathToFileURL(join(root,'resources/app.asar/renderer/index.html')).href
           // 已确认的页面规则随启幕构建发布，不从任意导入配置或新增预设授权背景。
-          copy.selectors=['#root','.teams-container','.teams-grid-scroll-content','[class^="_gridView_"]','[class^="_gridViewItem_"]','.conversation-shell','.wb-home-route']
+          copy.selectors=['#root','#root .layout-window-frame__body','.teams-container','.teams-grid-scroll-content','[class^="_gridView_"]','[class^="_gridViewItem_"]','.conversation-shell','.wb-home-route']
         }
       }catch{/* 无法确认程序身份时禁用背景，启动动画继续可用。 */}
     }

@@ -9,7 +9,7 @@ const { Store } = require('../dist/store')
 ;(async () => {
   const folder = resolve('.test-data/background'); await mkdir(folder, { recursive: true })
   const port = await new Promise(resolve => { const server = createServer(); server.listen(0, '127.0.0.1', () => { const port = server.address().port; server.close(() => resolve(port)) }) })
-  await writeFile(folder + '/fixture.html', '<!doctype html><html><body style="margin:0"><div id="root" style="height:100vh;background:white;color:#eee"><main class="wb-home-route" style="height:100%;background:rgb(20,20,20)"><h1>独立背景适配测试</h1><textarea style="background:rgb(31,31,31)"></textarea><dialog open style="background:rgb(40,40,40)">浮层保持原底色</dialog></main></div></body></html>')
+  await writeFile(folder + '/fixture.html', '<!doctype html><html><body style="margin:0;background:white"><div id="root" style="height:100vh;background:white;color:#eee"><div class="layout-window-frame__body" style="height:100%;background:white"><main class="wb-home-route" style="height:100%;background:rgb(20,20,20)"><h1>独立背景适配测试</h1><textarea style="background:rgb(31,31,31)"></textarea><dialog open style="background:rgb(40,40,40)">浮层保持原底色</dialog></main></div></div></body></html>')
   await writeFile(folder + '/main.cjs', `const {app,BrowserWindow,protocol,net}=require('electron');protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true}}]);app.setPath('userData',${JSON.stringify(folder + '/profile')});app.whenReady().then(()=>{const w=new BrowserWindow({width:1000,height:650,webPreferences:{sandbox:true}});protocol.handle('app',()=>net.fetch(require('node:url').pathToFileURL(__dirname+'/fixture.html').href));w.loadURL('app://-/index.html')});app.on('window-all-closed',()=>app.quit())`)
   const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE
   const application = await _electron.launch({ executablePath: require('electron'), args: [folder + '/main.cjs', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=' + port], env })
@@ -23,16 +23,22 @@ const { Store } = require('../dist/store')
     const approved=await require('../dist/detection').scanInstallation(process.env.LC_TEST_WORKBUDDY_EXE||'D:/file_address/WorkBuddy/WorkBuddy.exe')
     assert.equal(approved.adapter.capability,'supported')
     const profile = { adapter: approved.adapter, background: { enabled: true, source: 'builtin:background', opacity: 45, fit: 'cover' } }
+    const waitForMotion = () => page.waitForFunction(() => {
+      const motion = window.__launchCanvasBackground?.status().motion
+      return motion?.frames > 8 || motion?.seconds > .2
+    })
     await applyBackground(client, profile, resolve('resources'), store)
-    await page.waitForFunction(() => window.__launchCanvasBackground?.status().motion.frames > 8)
+    await waitForMotion()
     assert.equal(await page.locator('#root').evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)')
+    assert.equal(await page.locator('.layout-window-frame__body').evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)', 'WorkBuddy 主内容层不能盖住 GIF')
+    assert.equal(await page.locator('body').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(255, 255, 255)', '保留 WorkBuddy 原有的浅色主题底色')
     assert.equal(await page.locator('.wb-home-route').evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)', 'WorkBuddy 首页主容器不能遮住背景')
     assert.equal(await page.locator('textarea').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(31, 31, 31)')
     assert.equal(await page.locator('dialog').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(40, 40, 40)')
     await page.screenshot({ path: 'preview/06-background-integration.png' })
     for (const source of ['gallery:aurora:background','gallery:chatgpt-anime:background']) {
       profile.background.source=source;await applyBackground(client,profile,resolve('resources'),store)
-      await page.waitForFunction(()=>window.__launchCanvasBackground?.status().motion.frames>8)
+      await waitForMotion()
       assert.equal(await page.locator('#aemeath-living-wallpaper').count(),1)
     }
     await applyBackground(client,profile,resolve('resources'),store,true)
@@ -48,12 +54,30 @@ const { Store } = require('../dist/store')
     await applyBackground(client, profile, resolve('resources'), store)
     await page.waitForFunction(() => document.querySelector('video')?.currentTime > .2)
     assert.equal(await page.locator('#aemeath-living-wallpaper').count(), 1)
+    profile.background.source = 'curated:dsh-691c45f8f036:background'
+    const waitForGif = () => page.waitForFunction(() => {
+      const image = document.querySelector('#aemeath-living-wallpaper')
+      return image instanceof HTMLImageElement && image.src.startsWith('data:image/gif;') && image.complete && image.naturalWidth > 0
+    })
+    await page.evaluate(() => {
+      const decode = HTMLImageElement.prototype.decode
+      HTMLImageElement.prototype.decode = function() {
+        if (!this.isConnected && this.src.startsWith('data:image/gif;')) return new Promise(() => {})
+        return decode.call(this)
+      }
+    })
+    await applyBackground(client, profile, resolve('resources'), store)
+    await waitForGif()
+    await applyBackground(client, profile, resolve('resources'), store, true)
+    await page.evaluate(() => window.__launchCanvasBackground.resume())
+    await waitForGif()
     profile.adapter.selectors = ['#missing-root']
     await applyBackground(client, profile, resolve('resources'), store)
     assert.equal(await page.locator('#root').evaluate(node=>getComputedStyle(node).backgroundColor),'rgba(0, 0, 0, 0)','使用启幕确认的背景规则，不接受自行替换的选择器')
     profile.background.enabled = false; await applyBackground(client, profile, resolve('resources'), store)
     assert.equal(await page.locator('#aemeath-living-wallpaper').count(), 0)
     assert.equal(await page.locator('#root').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(255, 255, 255)')
+    assert.equal(await page.locator('.layout-window-frame__body').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(255, 255, 255)')
     assert.equal(await page.locator('.wb-home-route').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(20, 20, 20)')
     // 独立测试宿主验证：已打开窗口应用背景、无接口明确报出，不启动或关闭真实目标软件。
     const bundle=folder+'/foreground-test.cjs'

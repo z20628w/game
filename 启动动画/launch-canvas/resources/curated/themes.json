@@ -1,0 +1,218 @@
+[
+  {
+    "id": "dragon-original",
+    "name": "银白龙娘 · 原版",
+    "category": "原龙娘",
+    "coldFile": "cold.mp4",
+    "coldMs": 14101,
+    "warmMs": 10000,
+    "backgroundLabel": "原片第 3 至 4 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-ea030d0e34df",
+    "name": "NativeDog1 · DeepSeek 启动",
+    "category": "开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 8050,
+    "warmMs": 8050,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-691c45f8f036",
+    "name": "NativeDog1 · DeepSeek 品牌",
+    "category": "开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 7050,
+    "warmMs": 7050,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-1703d5e0de6a",
+    "name": "NativeDog1 · DeepSeek 觉醒",
+    "category": "开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 7050,
+    "warmMs": 7050,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-0fabf6391d24",
+    "name": "NativeDog1 · DeepSeek 赛博朋克",
+    "category": "开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 7050,
+    "warmMs": 7050,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-05f22701809e",
+    "name": "PZEHONG · DeepSeek 4K 开屏",
+    "category": "开屏",
+    "coldFile": "cold.webm",
+    "coldMs": 4000,
+    "warmMs": 4000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-8510ffa74c88",
+    "name": "lxj5820 · 开屏 01",
+    "category": "开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 8064,
+    "warmMs": 8064,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-be993fa107e1",
+    "name": "lxj5820 · 开屏 02",
+    "category": "开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 15104,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-6f9bce846338",
+    "name": "lxj5820 · 开屏 03",
+    "category": "开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 12417,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-ba00af137a93",
+    "name": "lxj5820 · 开屏 04",
+    "category": "开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 15000,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-9a43fdc6723f",
+    "name": "lxj5820 · 开屏 05",
+    "category": "开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 18088,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-5cd02864b8d3",
+    "name": "lxj5820 · 屏保 01",
+    "category": "屏保",
+    "coldFile": "cold.mp4",
+    "coldMs": 5851,
+    "warmMs": 5851,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-127acb3ab264",
+    "name": "lxj5820 · 屏保 02",
+    "category": "屏保",
+    "coldFile": "cold.mp4",
+    "coldMs": 6269,
+    "warmMs": 6269,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-cb8490868b76",
+    "name": "lxj5820 · 屏保 03",
+    "category": "屏保",
+    "coldFile": "cold.mp4",
+    "coldMs": 8064,
+    "warmMs": 8064,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-39ac237f8e12",
+    "name": "lxj5820 · 屏保 04",
+    "category": "屏保",
+    "coldFile": "cold.mp4",
+    "coldMs": 6080,
+    "warmMs": 6080,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-06d00ae06397",
+    "name": "lxj5820 · 屏保 05",
+    "category": "屏保",
+    "coldFile": "cold.mp4",
+    "coldMs": 8064,
+    "warmMs": 8064,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-e42a2ee793d9",
+    "name": "lxj5820 · 屏保 06",
+    "category": "屏保",
+    "coldFile": "cold.mp4",
+    "coldMs": 8064,
+    "warmMs": 8064,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-fdd2acdafeea",
+    "name": "lxj5820 · 屏保 07",
+    "category": "屏保",
+    "coldFile": "cold.mp4",
+    "coldMs": 5056,
+    "warmMs": 5056,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-a3c3b502644b",
+    "name": "zhu1090093659 · MD3 浅色",
+    "category": "背景",
+    "coldFile": "cold.mp4",
+    "coldMs": 20000,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-0ec202b521fb",
+    "name": "zhu1090093659 · MD3 深色",
+    "category": "背景",
+    "coldFile": "cold.mp4",
+    "coldMs": 20000,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-85148cf8e12f",
+    "name": "zhu1090093659 · 星海之心",
+    "category": "背景",
+    "coldFile": "cold.mp4",
+    "coldMs": 22633,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-833718610216",
+    "name": "zhu1090093659 · 水墨丹青",
+    "category": "背景",
+    "coldFile": "cold.mp4",
+    "coldMs": 25333,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-04a100522b88",
+    "name": "zhu1090093659 · 雨夜",
+    "category": "背景",
+    "coldFile": "cold.mp4",
+    "coldMs": 35458,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "dsh-1b6cfd040c8f",
+    "name": "zhu1090093659 · 鲸之幻想",
+    "category": "背景",
+    "coldFile": "cold.mp4",
+    "coldMs": 25458,
+    "warmMs": 10000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  }
+]
