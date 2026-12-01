@@ -1,7 +1,7 @@
 import { readFile, writeFile, rename, mkdir, copyFile, stat, unlink } from 'node:fs/promises'
 import { join, extname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import type { Database, Profile, Asset } from './shared'
+import { assetExtensions, type Database, type Profile, type Asset, type Slot } from './shared'
 import { validateProfile } from './domain'
 import { enforceProfileBackground } from './background-policy'
 import { synchronizeVideoDurations } from './video-catalog'
@@ -44,9 +44,12 @@ export class Store {
     this.data.profiles = previous.filter(profile => profile.id !== id)
     try { await this.persist() } catch (error) { this.data.profiles = previous; throw error }
   }
-  async importAsset(file: string): Promise<Asset> {
-    const extension = extname(file).toLowerCase(), info = await stat(file)
-    if (!['.png', '.jpg', '.jpeg', '.webp', '.gif', '.mp4', '.webm'].includes(extension)) throw Error('支持 PNG、JPG、WebP、GIF、MP4 和 WebM')
+  async importAsset(file: string, slot: Slot = 'cold'): Promise<Asset> {
+    const extension = extname(file).toLowerCase()
+    if (!assetExtensions(slot).includes(extension.slice(1))) {
+      throw Error(slot === 'background' ? '软件背景请选择 GIF 或静态图片' : '支持 PNG、JPG、WebP、GIF、MP4 和 WebM')
+    }
+    const info = await stat(file)
     if (!info.isFile() || info.size > 64 * 1024 * 1024) throw Error('素材需要是小于 64 MB 的文件')
     const asset: Asset = { id: randomUUID(), name: basename(file), extension, size: info.size, kind: ['.mp4', '.webm'].includes(extension) ? 'video' : 'image' }
     await copyFile(file, join(this.directory, 'assets', asset.id + extension)); this.data.assets.push(asset); await this.persist(); return asset

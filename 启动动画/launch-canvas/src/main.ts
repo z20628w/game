@@ -8,7 +8,7 @@ import { Launcher } from './launcher'
 import { discoverCodex, scanInstallation, exists, resolveWindowBinding } from './detection'
 import { parseManifest, safeShortcutName } from './domain'
 import { sourcePath, mimeTypes } from './background'
-import { newProfile, type Profile, type Snapshot, type Slot, type LaunchEvent } from './shared'
+import { assetExtensions, newProfile, slots, type Profile, type Snapshot, type Slot, type LaunchEvent } from './shared'
 import { galleryThemes, gallerySource, galleryDuration } from './catalog'
 import { curatedThemes, curatedSource, curatedDuration } from './curated'
 import { classicStartupHTML } from './classic-startup'
@@ -103,7 +103,16 @@ function registerIPC() {
     }
     return snapshot()
   })
-  handle('import-media', async () => { const result = await dialog.showOpenDialog(manager!, { title: '导入动画或背景素材', filters: [{ name: '图片与视频（最大 64 MB）', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'mp4', 'webm'] }], properties: ['openFile'] }); return result.canceled ? null : store.importAsset(result.filePaths[0]) })
+  handle('import-media', async (slot: Slot = 'cold') => {
+    if (!slots.includes(slot)) throw Error('素材位置无效')
+    const background = slot === 'background'
+    const result = await dialog.showOpenDialog(manager!, {
+      title: background ? '导入软件背景' : '导入动画素材',
+      filters: [{ name: background ? 'GIF 与静态图片（最大 64 MB）' : '图片与视频（最大 64 MB）', extensions: assetExtensions(slot) }],
+      properties: ['openFile']
+    })
+    return result.canceled ? null : store.importAsset(result.filePaths[0], slot)
+  })
   handle('shortcut', async (id: string) => {
     const target = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath
     const args = app.isPackaged ? '--launch=' + id : '"' + app.getAppPath() + '" --launch=' + id
@@ -133,6 +142,7 @@ function registerIPC() {
   ipcMain.handle('player:data', event => { const player = launcher.players.get(event.sender.id); if (!player) throw Error('播放器不存在'); return player.data })
   ipcMain.on('player:ready', (event, error?: string) => launcher.players.get(event.sender.id)?.acknowledge(error))
   ipcMain.on('player:finished', event => launcher.players.get(event.sender.id)?.complete())
+  ipcMain.on('player:skip', event => launcher.players.get(event.sender.id)?.handoffWait.abort())
 }
 async function initialize() {
   store = new Store(app.getPath('userData'))

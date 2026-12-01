@@ -12,6 +12,44 @@ async function run() {
   const app = await _electron.launch({executablePath,args:packaged ? [] : ['.'],env})
   try {
     const page = await app.firstWindow()
+    await page.waitForSelector('#open-gallery')
+    const chooseImportFile = file => app.evaluate(({dialog},path) => {
+      dialog.showOpenDialog = async (_parent, options) => {
+        globalThis.mediaExtensions = options.filters[0].extensions
+        return {canceled:false,filePaths:[path]}
+      }
+    },file)
+    const videoFile = resolve('resources/curated/dragon-original/cold.mp4')
+    const gifFile = resolve('resources/curated/dragon-original/background.gif')
+    await chooseImportFile(videoFile)
+    const storedVideo = await page.evaluate(() => window.studio.importMedia('cold'))
+    await page.reload()
+    await page.click('[data-slot="background"]')
+    await page.click('#import-media')
+    assert.equal(await page.locator(`[data-asset="${storedVideo.id}"]`).count(),0)
+    assert.equal(await page.locator('.picker-stage video').count(),0)
+    assert.equal(await page.locator('[data-source^="curated:"]').count(),24)
+    await page.fill('#picker-search','cold.mp4')
+    assert.equal(await page.locator('.picker-list button').count(),0)
+    await assert.rejects(page.evaluate(() => window.studio.importMedia('background')), /软件背景请选择 GIF 或静态图片/)
+    const extensions = await app.evaluate(() => globalThis.mediaExtensions)
+    assert.deepEqual(extensions,['gif','png','jpg','jpeg','webp'])
+    await chooseImportFile(gifFile)
+    await page.click('[data-import]')
+    await page.waitForSelector('[data-source^="asset:"][aria-pressed="true"]')
+    await page.click('[data-source="curated:dragon-original:background"]')
+    await page.click('[data-apply]')
+    await page.click('#save')
+    await page.waitForFunction(() => document.querySelector('#save-state')?.textContent === '配置已保存在本机')
+    const backgroundProfile = (await page.evaluate(() => window.studio.snapshot())).database.profiles[0]
+    assert.equal(backgroundProfile.background.source,'curated:dragon-original:background')
+    for (const slot of ['cold','warm']) {
+      await page.click(`[data-slot="${slot}"]`)
+      await page.click('#import-media')
+      assert.equal(await page.locator(`[data-asset="${storedVideo.id}"]`).count(),1)
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('.media-picker',{state:'detached'})
+    }
     await page.click('#open-gallery')
     const manifest = JSON.parse(await readFile('resources/curated/themes.json','utf8'))
     assert.equal(await page.locator('[data-theme]').count(),24)
@@ -21,7 +59,7 @@ async function run() {
     }
     await page.click('[data-filter="全部"]')
     await page.click('[data-theme="dragon-original"]')
-    assert.match(await page.locator('.gallery-detail').innerText(), /第 3 至 4 秒/)
+    assert.match(await page.locator('.gallery-detail').innerText(), /第 3\.25 至 4 秒/)
     const dragonPreview = app.waitForEvent('window')
     await page.click('[data-preview="background"]')
     const dragon = await dragonPreview

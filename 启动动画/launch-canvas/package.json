@@ -1,7 +1,7 @@
 {
   "name": "launch-canvas",
   "productName": "LaunchCanvas",
-  "version": "1.9.4",
+  "version": "1.9.7",
   "description": "启幕 · 软件启动动画与背景管理器",
   "author": "Local Studio",
   "private": true,

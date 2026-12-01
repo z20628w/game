@@ -143,8 +143,12 @@ window.player.onPlay(() => {
     if (data.slot === 'background') timer = window.setTimeout(() => void finish(), data.durationMs)
   } else timer = window.setTimeout(() => void finish(), data.durationMs)
 })
-document.querySelector('#skip')!.addEventListener('click', () => void finish())
-window.addEventListener('keydown', event => { if (event.key === 'Escape') void finish() })
+function skip() {
+  window.player.skip()
+  void finish()
+}
+document.querySelector('#skip')!.addEventListener('click', skip)
+window.addEventListener('keydown', event => { if (event.key === 'Escape') skip() })
 window.addEventListener('message', event => {
   if (!(media instanceof HTMLIFrameElement) || event.source !== media.contentWindow || event.data?.type !== 'aemeath-boot') return
   if (event.data.action === 'ready') { status.textContent = '画面已就绪'; window.player.ready() }

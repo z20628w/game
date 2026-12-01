@@ -29,7 +29,7 @@ export interface StudioAPI {
   importAdapter(): Promise<ScanResult | null>
   save(profile: Profile): Promise<Snapshot>
   remove(id: string): Promise<Snapshot>
-  importMedia(): Promise<Asset | null>
+  importMedia(slot?: Slot): Promise<Asset | null>
   shortcut(id: string): Promise<string>
   exportAdapter(id: string): Promise<string | null>
   launch(id: string): Promise<void>
@@ -44,10 +44,15 @@ export interface StudioAPI {
   calibrationEnd(sessionId:string):Promise<void>
   onLaunch(callback: (event: LaunchEvent) => void): () => void
 }
-export interface PlayerAPI { data(): Promise<PlayerData>; ready(error?: string): void; finished(): void; failed(error: string): void; onPlay(callback: () => void): void; onStatus(callback: (message: string) => void): void; onViewport(callback:(viewport:PlayerViewport)=>void):void }
+export interface PlayerAPI { data(): Promise<PlayerData>; ready(error?: string): void; finished(): void; skip(): void; failed(error: string): void; onPlay(callback: () => void): void; onStatus(callback: (message: string) => void): void; onViewport(callback:(viewport:PlayerViewport)=>void):void }
 declare global { interface Window { studio: StudioAPI; player: PlayerAPI; __launchCanvasPlayerHandoff?: PlayerHandoff } }
 
 export const slots: Slot[] = ['cold', 'warm', 'background']
+const pictureExtensions = ['gif', 'png', 'jpg', 'jpeg', 'webp']
+const animationExtensions = [...pictureExtensions, 'mp4', 'webm']
+export function assetExtensions(slot: Slot) {
+  return slot === 'background' ? pictureExtensions : animationExtensions
+}
 export function newProfile(adapter: Adapter, name: string): Profile {
   const now = new Date().toISOString()
   return { id: crypto.randomUUID(), name, adapter, createdAt: now, updatedAt: now,

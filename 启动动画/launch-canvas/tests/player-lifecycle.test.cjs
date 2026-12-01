@@ -36,3 +36,52 @@ test('预览播放中断仍然关闭播放器窗口', async () => {
   await assert.rejects(launcher.preview({}, 'cold'), /解码中断/)
   assert.equal(closed, true)
 })
+
+const handoffBundle = build({
+  entryPoints: ['src/workbuddy-handoff.ts'], bundle: true, write: false, platform: 'node', format: 'cjs'
+})
+
+async function handoffFixture() {
+  const module = { exports: {} }
+  vm.runInNewContext((await handoffBundle).outputFiles[0].text, { module, require, AbortSignal })
+  let reads = 0, closed = 0
+  const state = { mounted: true, skeleton: true, visibility: 'visible', opacity: '1' }
+  const page = {
+    async call(_method, { expression }) {
+      reads++
+      const document = {
+        readyState: 'complete', visibilityState: 'hidden',
+        getElementById: id => id === 'root' ? { firstElementChild: state.mounted ? {} : null }
+          : state.skeleton ? { getClientRects: () => [{}] } : null
+      }
+      const value = vm.runInNewContext(expression, { document, getComputedStyle: () => state })
+      return { result: { value } }
+    },
+    close() { closed++ }
+  }
+  return { wait: module.exports.waitForWorkBuddyPage, state, page, counts: () => ({ reads, closed }) }
+}
+
+test('WorkBuddy 骨架屏消失并稳定就绪后交接，窗口隐藏时也能就绪', async () => {
+  const { wait, state, page, counts } = await handoffFixture()
+  const result = await wait(async () => page, new AbortController().signal, () => { state.skeleton = false }, 2000)
+  assert.equal(result, 'ready')
+  assert.deepEqual(counts(), { reads: 3, closed: 1 })
+})
+
+test('骨架屏隐藏但应用根节点未挂载时继续等，超过上限则释放窗口', async () => {
+  const { wait, state, page, counts } = await handoffFixture()
+  state.mounted = false
+  state.opacity = '0'
+  const result = await wait(async () => page, new AbortController().signal, () => {}, 80)
+  assert.equal(result, 'timed-out')
+  assert.equal(counts().closed, 1)
+})
+
+test('WorkBuddy 首页等待支持跳过，无可验证页面时走正常交接', async () => {
+  const { wait, page, counts } = await handoffFixture()
+  const skip = new AbortController()
+  assert.equal(await wait(async () => page, skip.signal, () => skip.abort()), 'skipped')
+  assert.deepEqual(counts(), { reads: 1, closed: 1 })
+  assert.equal(await wait(async () => undefined, new AbortController().signal, () => assert.fail('无接口不应等待')), 'unavailable')
+})

@@ -1,14 +1,26 @@
 export interface Target { id: string; type: string; url: string; webSocketDebuggerUrl: string }
 export interface CDP { call(method: string, params?: Record<string, unknown>, timeout?: number): Promise<any>; close(): void }
-export async function connect(url: string): Promise<CDP> {
+export async function connect(url: string, signal?: AbortSignal): Promise<CDP> {
   const parsed = new URL(url)
   if (parsed.protocol !== 'ws:' || parsed.hostname !== '127.0.0.1') throw Error('拒绝非本机调试地址')
+  signal?.throwIfAborted()
   const socket = new WebSocket(url), pending = new Map<number, { resolve: (value: any) => void; reject: (reason: Error) => void; timer: ReturnType<typeof setTimeout> }>()
   let serial = 0
   await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(() => { socket.close(); reject(Error('页面连接超时')) }, 4000)
-    socket.addEventListener('open', () => { clearTimeout(timer); resolve() }, { once: true })
-    socket.addEventListener('error', () => { clearTimeout(timer); reject(Error('页面连接失败')) }, { once: true })
+    const cleanup = () => {
+      clearTimeout(timer)
+      socket.removeEventListener('open', onOpen)
+      socket.removeEventListener('error', onError)
+      signal?.removeEventListener('abort', onAbort)
+    }
+    const onOpen = () => { cleanup(); resolve() }
+    const fail = (error: unknown) => { cleanup(); socket.close(); reject(error) }
+    const onError = () => fail(Error('页面连接失败'))
+    const onAbort = () => fail(signal?.reason)
+    const timer = setTimeout(() => fail(Error('页面连接超时')), 4000)
+    socket.addEventListener('open', onOpen, { once: true })
+    socket.addEventListener('error', onError, { once: true })
+    signal?.addEventListener('abort', onAbort, { once: true })
   })
   socket.addEventListener('message', event => {
     const message = JSON.parse(String(event.data)), entry = pending.get(message.id)

@@ -2,7 +2,7 @@ import { BrowserWindow, screen, app } from 'electron'
 import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises'
 import { spawn, execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { join, dirname } from 'node:path'
+import { basename, join, dirname } from 'node:path'
 import { createServer } from 'node:net'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -16,12 +16,13 @@ import { discoverCodex, exists } from './detection'
 import { parseGallerySource } from './catalog'
 import { resolveVideoSource } from './video-catalog'
 import { enforceProfileBackground, backgroundPolicyMessage, configureBackgroundPolicy } from './background-policy'
+import { waitForWorkBuddyPage } from './workbuddy-handoff'
 const run = promisify(execFile)
 const windowExecutable=(profile:Profile)=>profile.adapter.windowExecutable||profile.adapter.executable
 const windowModel=(profile:Profile):AdapterKind=>profile.adapter.processModel==='chromium'?'electron':profile.adapter.kind
 interface WindowState { running: boolean; mainProcessIds: number[]; helperCount: number; unknownProcessIds: number[]; found: boolean; foreground:boolean; handle:string; pid: number; visible: boolean; minimized: boolean; x: number; y: number; width: number; height: number; clientX: number; clientY: number; clientWidth: number; clientHeight: number }
 interface SessionRecord { port: number; executable: string }
-interface Player { window: BrowserWindow; data: PlayerData; geometryKey?:string; ready: Promise<void>; finish: Promise<void>; acknowledge(error?: string): void; complete(): void }
+interface Player { window: BrowserWindow; data: PlayerData; geometryKey?:string; ready: Promise<void>; finish: Promise<void>; handoffWait: AbortController; acknowledge(error?: string): void; complete(): void }
 export class Launcher {
   readonly players = new Map<number, Player>()
   private active = new Set<string>()
@@ -33,9 +34,9 @@ export class Launcher {
     if (!state.running && state.unknownProcessIds.length) throw Error('无法确认目标软件的主进程状态，请确保启幕与目标软件使用相同的权限运行')
     return state
   }
-  async verifyPort(port: number, executable: string): Promise<boolean> {
+  async verifyPort(port: number, executable: string, signal?: AbortSignal): Promise<boolean> {
     if (!Number.isInteger(port) || port < 1024 || port > 65535) return false
-    try { const result = await run(join(this.resources, 'native/PortOwner.exe'), [String(port), executable], { windowsHide: true, timeout: 2500 }); return !!JSON.parse(result.stdout) } catch { return false }
+    try { const result = await run(join(this.resources, 'native/PortOwner.exe'), [String(port), executable], { windowsHide: true, timeout: 2500, signal }); return !!JSON.parse(result.stdout) } catch { return false }
   }
   private async freePort() { return new Promise<number>((resolve, reject) => { const server = createServer(); server.on('error', reject); server.listen(0, '127.0.0.1', () => { const address = server.address(); const port = typeof address === 'object' && address ? address.port : 0; server.close(() => resolve(port)) }) }) }
   private async session(profile: Profile): Promise<SessionRecord | null> {
@@ -54,13 +55,19 @@ export class Launcher {
     if (!client) throw Error('没有找到匹配的背景页面，需要单独适配页面规则')
     client.close()
   }
-  private async attachBackground(profile: Profile, session: SessionRecord, hold: boolean): Promise<CDP | undefined> {
-    const targets=await (await fetch('http://127.0.0.1:'+session.port+'/json/list',{signal:AbortSignal.timeout(2000)})).json() as Target[]
+  private async connectProfilePage(profile: Profile, session: SessionRecord, signal?: AbortSignal): Promise<CDP | undefined> {
+    const requestTimeout = AbortSignal.timeout(2000)
+    const requestSignal = signal ? AbortSignal.any([signal, requestTimeout]) : requestTimeout
+    const targets=await (await fetch('http://127.0.0.1:'+session.port+'/json/list',{signal:requestSignal})).json() as Target[]
     const target=selectPage(targets,profile.adapter.pagePrefix)
     if(!target)return
     const url=new URL(target.webSocketDebuggerUrl)
     if(url.hostname!=='127.0.0.1'||Number(url.port)!==session.port)throw Error('背景接口归属不匹配')
-    const client=await connect(url.href)
+    return connect(url.href, signal)
+  }
+  private async attachBackground(profile: Profile, session: SessionRecord, hold: boolean): Promise<CDP | undefined> {
+    const client = await this.connectProfilePage(profile, session)
+    if (!client) return
     try {
       await applyBackground(client,profile,this.resources,this.store,hold)
       return client
@@ -145,12 +152,12 @@ export class Launcher {
     // 背景接入与播放并行，先保存播放失败，后续 await 时再统一展示错误。
     void finish.catch(() => {})
     const timer = setTimeout(() => readyReject(Error('媒体准备超时，请换用较小的 MP4、WebM 或图片')), 12000)
-    const player: Player = { window, data, ready, finish, acknowledge(error) { clearTimeout(timer); error ? readyReject(Error(error)) : readyResolve() }, complete() { finishResolve() } }
+    const player: Player = { window, data, ready, finish, handoffWait: new AbortController(), acknowledge(error) { clearTimeout(timer); error ? readyReject(Error(error)) : readyResolve() }, complete() { finishResolve() } }
     this.players.set(window.webContents.id, player)
     window.webContents.ipc.on('player:failed', (_event, error: string) => { readyReject(Error(error)); finishReject(Error(error)) })
     const id = window.webContents.id
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-    window.on('closed', () => { clearTimeout(timer); this.players.delete(id); readyReject(Error('预览已关闭')); finishResolve() })
+    window.on('closed', () => { player.handoffWait.abort(); clearTimeout(timer); this.players.delete(id); readyReject(Error('预览已关闭')); finishResolve() })
     void window.loadFile(join(__dirname, 'player.html')).catch(error => player.acknowledge(error.message))
     try { await ready; return player } catch (error) { if (!window.isDestroyed()) window.destroy(); throw error }
   }
@@ -326,6 +333,19 @@ export class Launcher {
         }
       }
       if (player) await player.finish
+      const handoffPlayer = player
+      if (slot === 'cold' && handoffPlayer && activeSession && profile.adapter.kind === 'electron' &&
+          profile.adapter.capability === 'supported' && basename(monitored).toLowerCase() === 'workbuddy.exe') {
+        const outcome = await waitForWorkBuddyPage(async signal => {
+          if (await this.verifyPort(activeSession.port, monitored, signal)) return this.connectProfilePage(profile, activeSession, signal)
+        }, handoffPlayer.handoffWait.signal, () => {
+          const message = '正在等待 WorkBuddy 首页就绪…'
+          report('handoff-wait', message)
+          if (!handoffPlayer.window.isDestroyed()) handoffPlayer.window.webContents.send('player:status', message)
+        })
+        if (outcome === 'ready') report('handoff', 'WorkBuddy 首页已就绪')
+        if (outcome === 'timed-out') report('handoff-timeout', 'WorkBuddy 首页等待超时，继续交接')
+      }
       tracking=false;await tracker
       let finalState = await this.inspect(profile)
       if(expected==='warm'&&!originalMainIds.includes(finalState.pid))throw Error('目标软件重新创建了主进程，本次不能记为原后台实例恢复成功')

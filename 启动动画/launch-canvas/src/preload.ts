@@ -13,7 +13,7 @@ contextBridge.exposeInMainWorld('studio', {
   importAdapter: () => ipcRenderer.invoke('studio:import-adapter'),
   save: (profile: Profile) => ipcRenderer.invoke('studio:save', profile),
   remove: (id: string) => ipcRenderer.invoke('studio:remove', id),
-  importMedia: () => ipcRenderer.invoke('studio:import-media'),
+  importMedia: (slot?: Slot) => ipcRenderer.invoke('studio:import-media', slot),
   shortcut: (id: string) => ipcRenderer.invoke('studio:shortcut', id),
   exportAdapter: (id: string) => ipcRenderer.invoke('studio:export-adapter', id),
   launch: (id: string) => ipcRenderer.invoke('studio:launch', id),

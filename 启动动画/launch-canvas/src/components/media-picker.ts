@@ -1,15 +1,30 @@
-import { mediaURL, type Asset } from '../shared'
+import { assetExtensions, mediaURL, type Asset, type Slot } from '../shared'
+import { curatedSource, curatedThemes } from '../curated'
 import { icon, toast } from '../ui'
 
 interface MediaPickerOptions {
+  slot: Slot
   assets: Asset[]
   source: string
   title: string
   onGallery: () => void
-  onChoose: (asset: Asset, durationMs?: number) => void
+  onChoose: (source: string, durationMs?: number) => void
 }
 
+type MediaChoice = Pick<Asset, 'id' | 'name' | 'kind'> & { source: string }
+
 export function openMediaPicker(options: MediaPickerOptions) {
+  const background = options.slot === 'background'
+  const builtInImages: MediaChoice[] = background ? curatedThemes.map(theme => ({
+    id: theme.id, name: theme.name + ' · 内置 GIF', kind: 'image', source: curatedSource(theme, 'background')
+  })) : []
+  const extensions = assetExtensions(options.slot)
+  const choices = () => [
+    ...builtInImages,
+    ...options.assets
+      .filter(asset => !background || (asset.kind === 'image' && extensions.includes(asset.extension.slice(1).toLowerCase())))
+      .map(asset => ({ id: asset.id, name: asset.name, kind: asset.kind, source: 'asset:' + asset.id }))
+  ]
   const dialog = document.createElement('dialog')
   dialog.className = 'media-picker'
   dialog.setAttribute('aria-labelledby', 'media-picker-title')
@@ -17,7 +32,7 @@ export function openMediaPicker(options: MediaPickerOptions) {
     <button class="icon-button" data-close aria-label="关闭素材选择器">${icon('close')}</button></div>
     <div class="picker-tools"><button class="button secondary" data-gallery>${icon('grid', 16)} 内置主题</button>
     <button class="button secondary" data-import>${icon('upload', 16)} 从电脑导入</button></div>
-    <div class="picker-content"><div class="picker-library"><label for="picker-search">本机素材库</label>
+    <div class="picker-content"><div class="picker-library"><label for="picker-search">${background ? 'GIF 与静态图片' : '本机素材库'}</label>
     <input id="picker-search" type="search" placeholder="按素材名称搜索"><div class="picker-list"></div></div>
     <div class="picker-preview"><div class="picker-stage"></div><strong class="picker-name"></strong></div></div>
     <footer class="dialog-footer"><button class="button subtle" data-close>取消</button>
@@ -28,25 +43,27 @@ export function openMediaPicker(options: MediaPickerOptions) {
   const search = find<HTMLInputElement>('#picker-search')
   const apply = find<HTMLButtonElement>('[data-apply]')
   const importButton = find<HTMLButtonElement>('[data-import]')
-  let selected: Asset | undefined
+  let selected: MediaChoice | undefined
   find('#media-picker-title').textContent = '选择' + options.title
 
   function renderList() {
     const query = search.value.trim().toLowerCase()
+    const available = choices()
     list.replaceChildren()
-    for (const asset of options.assets.filter(item => item.name.toLowerCase().includes(query))) {
+    for (const asset of available.filter(item => item.name.toLowerCase().includes(query))) {
       const button = document.createElement('button')
       button.type = 'button'
       button.dataset.asset = asset.id
-      button.setAttribute('aria-pressed', String(asset.id === selected?.id))
+      button.dataset.source = asset.source
+      button.setAttribute('aria-pressed', String(asset.source === selected?.source))
       button.textContent = asset.name
       button.addEventListener('click', () => show(asset))
       list.append(button)
     }
-    if (!list.childElementCount) list.textContent = options.assets.length ? '没有匹配的素材' : '暂无本机素材，可从电脑导入。'
+    if (!list.childElementCount) list.textContent = available.length ? '没有匹配的素材' : '暂无本机素材，可从电脑导入。'
   }
 
-  function show(asset?: Asset) {
+  function show(asset?: MediaChoice) {
     selected = asset
     stage.replaceChildren()
     find('.picker-name').textContent = asset?.name ?? ''
@@ -64,13 +81,13 @@ export function openMediaPicker(options: MediaPickerOptions) {
         stage.textContent = '无法读取此素材，请重新导入文件。'
         apply.disabled = true
       })
-      media.src = mediaURL('asset:' + asset.id)
+      media.src = mediaURL(asset.source)
       stage.append(media)
     } else {
       stage.textContent = '选择素材以预览'
     }
     list.querySelectorAll<HTMLButtonElement>('[data-asset]').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.asset === asset?.id))
+      button.setAttribute('aria-pressed', String(button.dataset.source === asset?.source))
     })
   }
 
@@ -79,13 +96,13 @@ export function openMediaPicker(options: MediaPickerOptions) {
   importButton.addEventListener('click', async () => {
     importButton.disabled = true
     try {
-      const asset = await window.studio.importMedia()
+      const asset = await window.studio.importMedia(options.slot)
       if (asset) {
         options.assets.push(asset)
         if (dialog.open) {
           search.value = ''
           renderList()
-          show(asset)
+          show(choices().find(choice => choice.source === 'asset:' + asset.id))
           list.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' })
         }
       }
@@ -93,15 +110,16 @@ export function openMediaPicker(options: MediaPickerOptions) {
     finally { importButton.disabled = false }
   })
   apply.addEventListener('click', () => {
-    if (!selected) return
+    if (!selected || apply.disabled) return
     const seconds = stage.querySelector('video')?.duration
-    options.onChoose(selected, seconds && Number.isFinite(seconds) ? Math.round(seconds * 1000) : undefined)
+    options.onChoose(selected.source, seconds && Number.isFinite(seconds) ? Math.round(seconds * 1000) : undefined)
     dialog.close()
   })
   dialog.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => dialog.close()))
   dialog.addEventListener('close', () => { stage.replaceChildren(); dialog.remove() }, { once: true })
   renderList()
-  show(options.assets.find(asset => 'asset:' + asset.id === options.source) ?? options.assets[0])
+  const available = choices()
+  show(available.find(asset => asset.source === options.source) ?? available[0])
   dialog.showModal()
   search.focus()
 }
