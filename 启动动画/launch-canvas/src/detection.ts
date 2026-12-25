@@ -63,11 +63,11 @@ export async function resolveWindowBinding(adapter:Adapter):Promise<Adapter>{
         copy.evidence.push(note)
         copy.files.push({path:file,purpose:'窗口监测程序',action:'核对主进程与窗口归属，不改写'})
       }
-      if(/launcher|启动器|启动程序/i.test(metadata)){
-        if(newest)bind(newest.exe,'启动文件标注为启动器；已将 versions 目录内最高版本（'+newest.version+'）的窗口程序单独绑定')
-        else bind(nested[0],'启动文件标注为启动器；已将同安装目录内的实际窗口程序单独绑定')
-      }else if(newest&&versioned.length===1){
-        bind(newest.exe,'versions 目录内窗口程序候选唯一（'+newest.version+'）；已直接绑定该版本目录下的窗口程序')
+      if(newest){
+        if(/launcher|启动器|启动程序/i.test(metadata))bind(newest.exe,'启动文件标注为启动器；已将 versions 目录内最高版本（'+newest.version+'）的窗口程序单独绑定')
+        else bind(newest.exe,'根目录启动器与 versions 版本化布局分离；已将最高版本（'+newest.version+'）的窗口程序单独绑定')
+      }else if(/launcher|启动器|启动程序/i.test(metadata)){
+        bind(nested[0],'启动文件标注为启动器；已将同安装目录内的实际窗口程序单独绑定')
       }
     }
   }
