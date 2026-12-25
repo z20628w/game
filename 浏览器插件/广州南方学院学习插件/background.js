@@ -1,4 +1,5 @@
 // background.js
+import "./replayQueue.js";
 
 // 动态修改图标事件
 function setIconFn(tab) {
@@ -30,7 +31,7 @@ function setIconFn(tab) {
 function isAvailableFn(tab) {
 	const url = tab.url;
 	// 可用网站
-	const allowedDomains = ["edu-edu.com"];
+	const allowedDomains = ["edu-edu.com", "nfu.edu-xl.com"];
 
 	// 当前页面是否为可用页面
 	let isOk = allowedDomains.some(domain => url.indexOf(domain) != -1);
@@ -144,6 +145,6 @@ chrome.runtime.onInstalled.addListener(() => {
 			setIconFn(request.tab);
 			sendResponse({ data: isAvailableFn(request.tab) }); // 回传结果
 		}
-		return true; // 保持通道开放等待异步响应
+		return false;
 	});
 });

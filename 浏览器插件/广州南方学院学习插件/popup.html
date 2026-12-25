@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>广州南方学院学习插件</title>
   <style>
@@ -42,6 +43,57 @@
     .divider {
       border-top: 1px solid #e5e5e5;
       margin: 12px 0;
+    }
+    #replayStatus {
+      white-space: pre-line;
+      line-height: 1.6;
+      margin: 8px 0 4px;
+    }
+    #replayPosition {
+      color: #1858bc;
+      font-variant-numeric: tabular-nums;
+      white-space: pre-line;
+      margin: 4px 0;
+    }
+    #replayHistory summary {
+      cursor: pointer;
+      padding: 6px 0;
+    }
+    #historyList {
+      max-height: 140px;
+      overflow: auto;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    #historyList li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      line-height: 1.6;
+      white-space: pre-line;
+      padding: 5px 0;
+      border-top: 1px solid #e5e5e5;
+    }
+    #replayHistory button {
+      flex-shrink: 0;
+      border: 1px solid #c8d9f3;
+      background: #f5f9ff;
+      color: #1858bc;
+      border-radius: 4px;
+      padding: 4px 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #replayHistory button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    #historyMessage {
+      color: #59677c;
+      margin: 6px 0;
+      font-size: 12px;
     }
     .actions button {
       padding: 6px 14px;
@@ -89,7 +141,34 @@
     提示：测评题、扫码验证、照片采集弹窗不会自动处理，需手动操作。
   </div>
 
+  <div class="divider"></div>
+  <h3>直播回放</h3>
+  <p class="sub">自动保存播放位置，实际播放或平台回看时长达标后切课。</p>
+  <form id="replayForm">
+    <div class="cfg">
+      <label for="replayStart">开始日期</label>
+      <input id="replayStart" type="date" value="2026-09-01" required>
+      <label for="replayEnd">结束日期</label>
+      <input id="replayEnd" type="date" value="2027-01-17" required>
+    </div>
+    <div class="actions">
+      <button id="startReplay" type="submit" disabled>开始连续回放</button>
+      <button id="stopReplay" type="button" disabled>停止回放</button>
+    </div>
+  </form>
+  <p id="replayStatus" role="status"></p>
+  <p id="replayPosition" hidden></p>
+  <button id="allowPlayer" type="button" hidden></button>
+  <details id="replayHistory">
+    <summary>本地回放记录</summary>
+    <button id="findReplayCourses" type="button">查找所选日期内的回放</button>
+    <p id="historyMessage" role="status">手动标记后插件会跳过该课，仅在本浏览器生效。</p>
+    <ul id="historyList"></ul>
+  </details>
+
   <script src="./popup.js"></script>
+  <script src="./replayPopup.js"></script>
+  <script src="./replayProgress.js"></script>
 </body>
 
 </html>

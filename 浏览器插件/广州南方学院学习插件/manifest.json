@@ -2,7 +2,7 @@
   // 必须的
   "manifest_version": 3,
   "name": "广州南方学院学习插件",
-  "version": "1.0.0",
+  "version": "1.2.1",
   // 常用
   "description": "广州南方学院学习插件",
   "author": "zw",
@@ -16,6 +16,11 @@
     "open_in_tab": true
   },
   "content_scripts": [ // 配置content scripts
+    {
+      "matches": ["https://nfu.edu-xl.com/DirectBroadcastStuCJ/DirectBroadcastStu/DirectBroadcastStuIndex*"],
+      "js": ["replayProgress.js"],
+      "all_frames": true
+    },
     {
       "matches": [ // 指定此内容脚本将被注入到哪些页面
         "*://*.edu-edu.com/*"
@@ -38,12 +43,15 @@
     }
   ],
   "host_permissions": [ // 主机权限允许扩展程序与网址的匹配格式进行交互
-    // "https://*/*",
+    "https://nfu.edu-xl.com/*",
+    "https://live.eeo.cn/*",
     "*://*.edu-edu.com/*"
   ],
+  "optional_host_permissions": ["https://*/*"],
   "permissions": [ // 配置插件所使用的api权限
     "declarativeContent",
     "storage",
+    "alarms",
     "contextMenus",
     "cookies",
     "tabs",
