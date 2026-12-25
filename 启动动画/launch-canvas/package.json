@@ -1,7 +1,7 @@
 {
   "name": "launch-canvas",
   "productName": "LaunchCanvas",
-  "version": "1.9.7",
+  "version": "1.9.16",
   "description": "启幕 · 软件启动动画与背景管理器",
   "author": "Local Studio",
   "private": true,
@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit",
     "start": "npm run build && electron .",
     "test": "node --test tests/*.test.cjs",
-    "package": "npm run build && electron-builder --win nsis --x64",
-    "package:dir": "npm run build && electron-builder --win --dir --x64"
+    "package": "npm run build && node scripts/package-theme-pack.mjs && electron-builder --win nsis --x64",
+    "package:dir": "npm run build && node scripts/package-theme-pack.mjs && electron-builder --win --dir --x64"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
@@ -35,7 +35,29 @@
     "extraResources": [
       {
         "from": "resources",
-        "to": "studio"
+        "to": "studio",
+        "filter": [
+          "curated/themes.json",
+          "curated/defaults.json",
+          "curated/*/anchor.png",
+          "curated/dsh-833718610216/**/*",
+          "curated/dsh-691c45f8f036/**/*",
+          "curated/dsh-05f22701809e/**/*",
+          "curated/wynneceles-claude/**/*",
+          "curated/wynneceles-codex/**/*",
+          "curated/wynneceles-antigravity/**/*",
+          "curated/wynneceles-deepseek/**/*",
+          "gallery/engine.js",
+          "gallery/video-manifest.json",
+          "gallery/video/silver-dragon-classic/**/*",
+          "legacy/**/*",
+          "native/**/*",
+          "adapters/**/*",
+          "docs/**/*",
+          "*.ico",
+          "*.md",
+          "theme-pack.json"
+        ]
       }
     ],
     "win": {

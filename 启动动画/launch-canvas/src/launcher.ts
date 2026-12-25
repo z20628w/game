@@ -7,7 +7,7 @@ import { createServer } from 'node:net'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { AdapterKind, LaunchEvent, PlayerData, Profile, Slot, LaunchResult, HandoffFrame } from './shared'
-import { mediaKind, mediaURL } from './shared'
+import { mediaKind, mediaURL, slots } from './shared'
 import { Store } from './store'
 import { connect, selectPage, type CDP, type Target } from './cdp'
 import { applyBackground } from './background'
@@ -15,14 +15,15 @@ import { repairCodexTaskbar } from './taskbar'
 import { discoverCodex, exists } from './detection'
 import { parseGallerySource } from './catalog'
 import { resolveVideoSource } from './video-catalog'
+import { curatedSource, defaultCuratedTheme, requiresThemePack, resolveCurated } from './curated'
+import { themeAssetPath, themePackInstalled } from './theme-pack'
 import { enforceProfileBackground, backgroundPolicyMessage, configureBackgroundPolicy } from './background-policy'
-import { waitForWorkBuddyPage } from './workbuddy-handoff'
 const run = promisify(execFile)
 const windowExecutable=(profile:Profile)=>profile.adapter.windowExecutable||profile.adapter.executable
 const windowModel=(profile:Profile):AdapterKind=>profile.adapter.processModel==='chromium'?'electron':profile.adapter.kind
 interface WindowState { running: boolean; mainProcessIds: number[]; helperCount: number; unknownProcessIds: number[]; found: boolean; foreground:boolean; handle:string; pid: number; visible: boolean; minimized: boolean; x: number; y: number; width: number; height: number; clientX: number; clientY: number; clientWidth: number; clientHeight: number }
 interface SessionRecord { port: number; executable: string }
-interface Player { window: BrowserWindow; data: PlayerData; geometryKey?:string; ready: Promise<void>; finish: Promise<void>; handoffWait: AbortController; acknowledge(error?: string): void; complete(): void }
+interface Player { window: BrowserWindow; data: PlayerData; geometryKey?:string; ready: Promise<void>; finish: Promise<void>; acknowledge(error?: string): void; complete(): void }
 export class Launcher {
   readonly players = new Map<number, Player>()
   private active = new Set<string>()
@@ -34,9 +35,9 @@ export class Launcher {
     if (!state.running && state.unknownProcessIds.length) throw Error('无法确认目标软件的主进程状态，请确保启幕与目标软件使用相同的权限运行')
     return state
   }
-  async verifyPort(port: number, executable: string, signal?: AbortSignal): Promise<boolean> {
+  async verifyPort(port: number, executable: string): Promise<boolean> {
     if (!Number.isInteger(port) || port < 1024 || port > 65535) return false
-    try { const result = await run(join(this.resources, 'native/PortOwner.exe'), [String(port), executable], { windowsHide: true, timeout: 2500, signal }); return !!JSON.parse(result.stdout) } catch { return false }
+    try { const result = await run(join(this.resources, 'native/PortOwner.exe'), [String(port), executable], { windowsHide: true, timeout: 2500 }); return !!JSON.parse(result.stdout) } catch { return false }
   }
   private async freePort() { return new Promise<number>((resolve, reject) => { const server = createServer(); server.on('error', reject); server.listen(0, '127.0.0.1', () => { const address = server.address(); const port = typeof address === 'object' && address ? address.port : 0; server.close(() => resolve(port)) }) }) }
   private async session(profile: Profile): Promise<SessionRecord | null> {
@@ -55,15 +56,13 @@ export class Launcher {
     if (!client) throw Error('没有找到匹配的背景页面，需要单独适配页面规则')
     client.close()
   }
-  private async connectProfilePage(profile: Profile, session: SessionRecord, signal?: AbortSignal): Promise<CDP | undefined> {
-    const requestTimeout = AbortSignal.timeout(2000)
-    const requestSignal = signal ? AbortSignal.any([signal, requestTimeout]) : requestTimeout
-    const targets=await (await fetch('http://127.0.0.1:'+session.port+'/json/list',{signal:requestSignal})).json() as Target[]
+  private async connectProfilePage(profile: Profile, session: SessionRecord): Promise<CDP | undefined> {
+    const targets=await (await fetch('http://127.0.0.1:'+session.port+'/json/list',{signal:AbortSignal.timeout(2000)})).json() as Target[]
     const target=selectPage(targets,profile.adapter.pagePrefix)
     if(!target)return
     const url=new URL(target.webSocketDebuggerUrl)
     if(url.hostname!=='127.0.0.1'||Number(url.port)!==session.port)throw Error('背景接口归属不匹配')
-    return connect(url.href, signal)
+    return connect(url.href)
   }
   private async attachBackground(profile: Profile, session: SessionRecord, hold: boolean): Promise<CDP | undefined> {
     const client = await this.connectProfilePage(profile, session)
@@ -113,6 +112,11 @@ export class Launcher {
     else { const area = screen.getPrimaryDisplay().workArea; bounds.width = Math.min(1000, area.width - 80); bounds.height = Math.min(650, area.height - 80); bounds.x = Math.round(area.x + (area.width - bounds.width) / 2); bounds.y = Math.round(area.y + (area.height - bounds.height) / 2) }
     const data: PlayerData = { name: profile.name, source: setting.source, url: mediaURL(setting.source), slot, kind: slot === 'background' && setting.source === 'builtin:background' ? 'living' : mediaKind(setting.source, this.store.data.assets), durationMs: slot === 'background' ? 6000 : setting.durationMs, fit: setting.fit, opacity: slot === 'background' ? setting.opacity : 100, preview }
     if(geometry)data.viewport=geometry.viewport
+    const curated = resolveCurated(setting.source)
+    if (slot === 'warm' && curated?.part === 'warm') {
+      data.playVideoTail = true
+      data.durationMs = curated.theme.warmMs
+    }
     const video = resolveVideoSource(setting.source)
     if (video) {
       data.kind = 'video'
@@ -128,15 +132,15 @@ export class Launcher {
     if (gallery) {
       data.kind = 'gallery'
       data.gallery = { theme: gallery.theme, mode: slot, durationMs: data.durationMs, fit: data.fit, opacity: data.opacity,
-        imageURL: gallery.theme.image ? 'data:image/png;base64,' + (await readFile(join(this.resources, 'gallery', gallery.theme.image))).toString('base64') : undefined,
-        closedURL: gallery.theme.image && slot !== 'cold' ? 'data:image/png;base64,' + (await readFile(join(this.resources, 'gallery', gallery.theme.id + '-closed.png'))).toString('base64') : undefined }
+        imageURL: gallery.theme.image ? 'data:image/png;base64,' + (await readFile(themeAssetPath(this.resources, this.store.directory, 'gallery/' + gallery.theme.image))).toString('base64') : undefined,
+        closedURL: gallery.theme.image && slot !== 'cold' ? 'data:image/png;base64,' + (await readFile(themeAssetPath(this.resources, this.store.directory, 'gallery/' + gallery.theme.id + '-closed.png'))).toString('base64') : undefined }
       if (slot === 'warm' && gallery.theme.image) {
-        const layers = await Promise.all(['actor','stage'].map(async layer => 'data:image/png;base64,' + (await readFile(join(this.resources, 'gallery/linked', gallery.theme.id + '-' + layer + '.png'))).toString('base64')))
+        const layers = await Promise.all(['actor','stage'].map(async layer => 'data:image/png;base64,' + (await readFile(themeAssetPath(this.resources, this.store.directory, 'gallery/linked/' + gallery.theme.id + '-' + layer + '.png'))).toString('base64')))
         data.gallery.actorURL = layers[0]; data.gallery.stageURL = layers[1]
       }
       const background=slot==='warm'&&profile.background.enabled?parseGallerySource(profile.background.source):null
       if(background&&(background.theme.id!==gallery.theme.id||profile.background.fit!==setting.fit)){
-        const imageURL=background.theme.image?'data:image/png;base64,'+(await readFile(join(this.resources,'gallery',background.theme.image))).toString('base64'):undefined
+        const imageURL=background.theme.image?'data:image/png;base64,'+(await readFile(themeAssetPath(this.resources,this.store.directory,'gallery/'+background.theme.image))).toString('base64'):undefined
         data.gallery.handoff={theme:background.theme,mode:'background',durationMs:6000,imageURL,fit:profile.background.fit}
       }
     }
@@ -152,16 +156,17 @@ export class Launcher {
     // 背景接入与播放并行，先保存播放失败，后续 await 时再统一展示错误。
     void finish.catch(() => {})
     const timer = setTimeout(() => readyReject(Error('媒体准备超时，请换用较小的 MP4、WebM 或图片')), 12000)
-    const player: Player = { window, data, ready, finish, handoffWait: new AbortController(), acknowledge(error) { clearTimeout(timer); error ? readyReject(Error(error)) : readyResolve() }, complete() { finishResolve() } }
+    const player: Player = { window, data, ready, finish, acknowledge(error) { clearTimeout(timer); error ? readyReject(Error(error)) : readyResolve() }, complete() { finishResolve() } }
     this.players.set(window.webContents.id, player)
     window.webContents.ipc.on('player:failed', (_event, error: string) => { readyReject(Error(error)); finishReject(Error(error)) })
     const id = window.webContents.id
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-    window.on('closed', () => { player.handoffWait.abort(); clearTimeout(timer); this.players.delete(id); readyReject(Error('预览已关闭')); finishResolve() })
+    window.on('closed', () => { clearTimeout(timer); this.players.delete(id); readyReject(Error('预览已关闭')); finishResolve() })
     void window.loadFile(join(__dirname, 'player.html')).catch(error => player.acknowledge(error.message))
     try { await ready; return player } catch (error) { if (!window.isDestroyed()) window.destroy(); throw error }
   }
   async preview(profile: Profile, slot: Slot) {
+    if (requiresThemePack(profile[slot]?.source ?? '') && !themePackInstalled(this.resources, this.store.directory)) throw Error('请先导入此素材所在的离线主题包。')
     if (slot === 'background' && (await enforceProfileBackground(profile)).adapter.capability !== 'supported') throw Error(backgroundPolicyMessage)
     const player = await this.createPlayer(profile, slot, true)
     try { player.window.show(); player.window.webContents.send('player:play'); await player.finish }
@@ -186,6 +191,11 @@ export class Launcher {
     let tracking=false,tracker:Promise<void>|undefined
     try {
       report('checking', '检查软件窗口…')
+      const missingSlots = slots.filter(slot => requiresThemePack(profile[slot].source))
+      if (missingSlots.length && !themePackInstalled(this.resources, this.store.directory)) {
+        for (const slot of missingSlots) profile[slot].source = curatedSource(defaultCuratedTheme, slot)
+        report('theme-pack', '离线主题包尚未导入，本次使用默认素材。')
+      }
       if(profile.adapter.capability!=='supported')await this.removeUnsupportedBackground(profile).catch(()=>report('partial','背景已禁用；若仍显示旧背景，请正常退出目标软件后重新打开'))
       const checkExpected=(current:WindowState)=>{
         if(expected==='cold'&&current.running)throw Error(`「${profile.name}」仍在运行。请在该软件中保存需要保留的文件并完整退出，再验证冷启动；启幕绑定已保存`)
@@ -333,19 +343,6 @@ export class Launcher {
         }
       }
       if (player) await player.finish
-      const handoffPlayer = player
-      if (slot === 'cold' && handoffPlayer && activeSession && profile.adapter.kind === 'electron' &&
-          profile.adapter.capability === 'supported' && basename(monitored).toLowerCase() === 'workbuddy.exe') {
-        const outcome = await waitForWorkBuddyPage(async signal => {
-          if (await this.verifyPort(activeSession.port, monitored, signal)) return this.connectProfilePage(profile, activeSession, signal)
-        }, handoffPlayer.handoffWait.signal, () => {
-          const message = '正在等待 WorkBuddy 首页就绪…'
-          report('handoff-wait', message)
-          if (!handoffPlayer.window.isDestroyed()) handoffPlayer.window.webContents.send('player:status', message)
-        })
-        if (outcome === 'ready') report('handoff', 'WorkBuddy 首页已就绪')
-        if (outcome === 'timed-out') report('handoff-timeout', 'WorkBuddy 首页等待超时，继续交接')
-      }
       tracking=false;await tracker
       let finalState = await this.inspect(profile)
       if(expected==='warm'&&!originalMainIds.includes(finalState.pid))throw Error('目标软件重新创建了主进程，本次不能记为原后台实例恢复成功')
@@ -376,7 +373,8 @@ export class Launcher {
       if (guard) { await writeFile(signal + '.release', 'release'); await this.waitMarker(signal, '.done') }
       await this.native('activate', monitored, profile.adapter.title, model,profile.adapter.windowClass)
       const resumeAt = Date.now() + 100
-      if (client) await client.call('Runtime.evaluate', { expression: 'window.__launchCanvasBackground?.resume(' + resumeAt + ')' }).catch(() => {})
+      const holdGifThroughFade = player && resolveCurated(profile.background.source)?.part === 'background'
+      if (client && !holdGifThroughFade) await client.call('Runtime.evaluate', { expression: 'window.__launchCanvasBackground?.resume(' + resumeAt + ')' }).catch(() => {})
       if (player && !player.window.isDestroyed()) {
         player.window.webContents.send('player:status', '')
         await player.window.webContents.executeJavaScript('window.__launchCanvasPlayerHandoff?.resumeAt(' + resumeAt + ')')
@@ -392,6 +390,7 @@ export class Launcher {
         }
         if (!player.window.isDestroyed()) player.window.destroy()
       }
+      if (client && holdGifThroughFade) await client.call('Runtime.evaluate', { expression: 'window.__launchCanvasBackground?.resume()' }).catch(() => {})
       // WorkBuddy 可能在动画期间重建页面。窗口已置前后，重新核验接口并补载背景。
       if (!client && backgroundNote && activeSession && profile.adapter.kind === 'electron' && profile.background.enabled) {
         try {

@@ -1,4 +1,4 @@
-import { resolveCurated } from './curated'
+import { curatedDuration, curatedSource, defaultCuratedTheme, resolveCurated } from './curated'
 export type Slot = 'cold' | 'warm' | 'background'
 export type AdapterKind = 'codex' | 'electron' | 'native'
 export type Capability = 'supported' | 'candidate' | 'unavailable'
@@ -15,12 +15,12 @@ export interface CalibrationReport { fingerprint:string; bindingKey?:string; bou
 export interface WindowCandidate { handle:string; pid:number; executable:string; title:string; windowClass:string; ancestors:number[]; width:number; height:number; minimized:boolean; score:number; reasons:string[] }
 export interface CalibrationView { sessionId:string; windows:WindowCandidate[]; recommended?:string; launched:boolean; bound:boolean; report:CalibrationReport; running:boolean; visible:boolean; background:Capability; backgroundEnabled:boolean }
 export interface LaunchResult { action:'cold'|'warm'|'foreground'; background:'passed'|'failed'|'skipped'|'unsupported' }
-export interface Snapshot { database: Database; dataDirectory: string; packaged: boolean; version: string; verification?:Record<string,CalibrationReport> }
+export interface Snapshot { database: Database; dataDirectory: string; packaged: boolean; version: string; themePackInstalled: boolean; verification?:Record<string,CalibrationReport> }
 export interface PlayerViewport { x:number; y:number; width:number; height:number }
 export interface VideoTimeline { backgroundURL: string; backgroundSource: string; loopEntrySeconds: number; fit: 'cover' | 'contain'; opacity: number; matched: boolean }
 export interface HandoffFrame { source: string; seconds: number; video: boolean }
 export interface PlayerHandoff { prepare(): Promise<HandoffFrame>; resumeAt(epochMs: number): void; reveal(durationMs: number, backdrop?: string): void }
-export interface PlayerData { name: string; source: string; url: string; slot?: Slot; videoTimeline?: VideoTimeline; blinkURL?: string; viewport?: PlayerViewport; gallery?: import('./gallery-motion').GallerySpec; kind: 'legacy' | 'living' | 'image' | 'video' | 'gallery'; durationMs: number; fit: 'cover' | 'contain'; opacity: number; preview: boolean }
+export interface PlayerData { name: string; source: string; url: string; slot?: Slot; videoTimeline?: VideoTimeline; playVideoTail?: boolean; blinkURL?: string; viewport?: PlayerViewport; gallery?: import('./gallery-motion').GallerySpec; kind: 'legacy' | 'living' | 'image' | 'video' | 'gallery'; durationMs: number; fit: 'cover' | 'contain'; opacity: number; preview: boolean }
 export interface LaunchEvent { profileId: string; stage: string; message: string; error?: boolean }
 export interface StudioAPI {
   snapshot(): Promise<Snapshot>
@@ -30,6 +30,7 @@ export interface StudioAPI {
   save(profile: Profile): Promise<Snapshot>
   remove(id: string): Promise<Snapshot>
   importMedia(slot?: Slot): Promise<Asset | null>
+  importThemePack(): Promise<Snapshot | null>
   shortcut(id: string): Promise<string>
   exportAdapter(id: string): Promise<string | null>
   launch(id: string): Promise<void>
@@ -44,7 +45,7 @@ export interface StudioAPI {
   calibrationEnd(sessionId:string):Promise<void>
   onLaunch(callback: (event: LaunchEvent) => void): () => void
 }
-export interface PlayerAPI { data(): Promise<PlayerData>; ready(error?: string): void; finished(): void; skip(): void; failed(error: string): void; onPlay(callback: () => void): void; onStatus(callback: (message: string) => void): void; onViewport(callback:(viewport:PlayerViewport)=>void):void }
+export interface PlayerAPI { data(): Promise<PlayerData>; ready(error?: string): void; finished(): void; failed(error: string): void; onPlay(callback: () => void): void; onStatus(callback: (message: string) => void): void; onViewport(callback:(viewport:PlayerViewport)=>void):void }
 declare global { interface Window { studio: StudioAPI; player: PlayerAPI; __launchCanvasPlayerHandoff?: PlayerHandoff } }
 
 export const slots: Slot[] = ['cold', 'warm', 'background']
@@ -56,9 +57,9 @@ export function assetExtensions(slot: Slot) {
 export function newProfile(adapter: Adapter, name: string): Profile {
   const now = new Date().toISOString()
   return { id: crypto.randomUUID(), name, adapter, createdAt: now, updatedAt: now,
-    cold: { source: 'builtin:cold', durationMs: 12000, fit: 'cover', enabled: true, opacity: 100 },
-    warm: { source: 'builtin:eye', durationMs: 1500, fit: 'cover', enabled: true, opacity: 100 },
-    background: { source: 'builtin:background', durationMs: 0, fit: 'cover', enabled: adapter.capability === 'supported', opacity: 30 } }
+    cold: { source: curatedSource(defaultCuratedTheme, 'cold'), durationMs: curatedDuration(defaultCuratedTheme, 'cold'), fit: 'cover', enabled: true, opacity: 100 },
+    warm: { source: curatedSource(defaultCuratedTheme, 'warm'), durationMs: curatedDuration(defaultCuratedTheme, 'warm'), fit: 'cover', enabled: true, opacity: 100 },
+    background: { source: curatedSource(defaultCuratedTheme, 'background'), durationMs: curatedDuration(defaultCuratedTheme, 'background'), fit: 'cover', enabled: adapter.capability === 'supported', opacity: 30 } }
 }
 export function mediaURL(source: string): string { return 'lc-media://asset/' + encodeURIComponent(source) }
 export function mediaKind(source: string, assets: Asset[]): 'legacy' | 'image' | 'video' {

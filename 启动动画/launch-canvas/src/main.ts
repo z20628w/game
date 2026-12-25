@@ -16,6 +16,7 @@ import { Calibration } from './calibration'
 import { configureBackgroundPolicy, enforceBackgroundPolicy, enforceProfileBackground } from './background-policy'
 import { localMediaResponse } from './media-response'
 import { getVideoTheme } from './video-catalog'
+import { importThemePack, themeAssetPath, themePackInstalled } from './theme-pack'
 
 app.setName('LaunchCanvas')
 if (process.env.LAUNCHCANVAS_DATA_DIR) app.setPath('userData', resolve(process.env.LAUNCHCANVAS_DATA_DIR))
@@ -23,6 +24,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'lc-media', privileges: { standa
 const resources = app.isPackaged ? join(process.resourcesPath, 'studio') : resolve(__dirname, '../resources')
 let manager: BrowserWindow | null = null, tray: Tray | null = null, store: Store, launcher: Launcher, quitting = false, official = ''
 let startupReady: Promise<void>
+let importingThemePack = false
 let calibration:Calibration
 const startId = (argv: string[]) => {
   const inline = argv.find(arg => arg.startsWith('--launch='))?.slice(9)
@@ -30,7 +32,7 @@ const startId = (argv: string[]) => {
   // Electron 会在第二实例参数之间插入 Chromium 开关，兼容旧的分离参数形式。
   return argv.includes('--launch') ? argv.find(arg => /^[a-f0-9-]{36}$/i.test(arg)) ?? '' : ''
 }
-function snapshot(): Snapshot { return { database: structuredClone(store.data), dataDirectory: store.directory, packaged: app.isPackaged, version: app.getVersion(),verification:calibration?.all() } }
+function snapshot(): Snapshot { return { database: structuredClone(store.data), dataDirectory: store.directory, packaged: app.isPackaged, version: app.getVersion(),themePackInstalled:themePackInstalled(resources,store.directory),verification:calibration?.all() } }
 function getProfile(id: string) { const profile = store.data.profiles.find(profile => profile.id === id); if (!profile) throw Error('软件组不存在'); return profile }
 async function refreshCodexInstallation() {
   const current = await discoverCodex().catch(() => '')
@@ -138,11 +140,23 @@ function registerIPC() {
     profile.background.fit = profile[slot].fit
     await launcher.preview(profile, slot)
   })
+  handle('import-theme-pack', async () => {
+    if (importingThemePack) throw Error('主题包正在导入，请稍候。')
+    importingThemePack = true
+    try {
+      if (themePackInstalled(resources, store.directory)) return snapshot()
+      const result = await dialog.showOpenDialog(manager!, { title: '选择启幕离线主题包', filters: [{ name: '启幕主题包', extensions: ['zip'] }], properties: ['openFile'] })
+      if (result.canceled) return null
+      await importThemePack(result.filePaths[0], resources, store.directory)
+      return snapshot()
+    } finally {
+      importingThemePack = false
+    }
+  })
   handle('open-data', () => shell.openPath(store.directory))
   ipcMain.handle('player:data', event => { const player = launcher.players.get(event.sender.id); if (!player) throw Error('播放器不存在'); return player.data })
   ipcMain.on('player:ready', (event, error?: string) => launcher.players.get(event.sender.id)?.acknowledge(error))
   ipcMain.on('player:finished', event => launcher.players.get(event.sender.id)?.complete())
-  ipcMain.on('player:skip', event => launcher.players.get(event.sender.id)?.handoffWait.abort())
 }
 async function initialize() {
   store = new Store(app.getPath('userData'))
@@ -155,7 +169,7 @@ async function initialize() {
   for(let index=0;index<store.data.profiles.length;index++){const previous=store.data.profiles[index],current=await enforceProfileBackground(previous);if(JSON.stringify(previous)!==JSON.stringify(current)){store.data.profiles[index]=current;repaired=true}}
   if(repaired)await store.persist()
   // 用户主动清空配置后保持空列表，仅首次使用时创建默认组。
-  if (firstRun && official) { const scan = await scanInstallation(official, official); await store.save(newProfile(scan.adapter, 'Codex · 银白龙娘')) }
+  if (firstRun && official) { const scan = await scanInstallation(official, official); await store.save(newProfile(scan.adapter, 'Codex')) }
   launcher = new Launcher(store, resources, emit)
   for(const profile of store.data.profiles.filter(profile=>profile.adapter.capability!=='supported'))await launcher.removeUnsupportedBackground(profile).catch(()=>emit({profileId:profile.id,stage:'partial',message:'背景已禁用；若仍显示旧背景，请正常退出目标软件后重新打开'}))
   calibration=new Calibration(store,launcher,resources,official);await calibration.load()
@@ -165,7 +179,7 @@ async function initialize() {
       if (url.hostname === 'gallery') {
         const name = decodeURIComponent(url.pathname.slice(1))
         if (!galleryThemes.some(theme => name === (theme.image || theme.id + '-thumb.png') || (theme.group === '场景' && getVideoTheme(theme.id) && name === `video-reference/${theme.id}.png`))) return new Response('Not found', { status: 404 })
-        return new Response(await readFile(join(resources, 'gallery', name)), { headers: { 'content-type': 'image/png' } })
+        return new Response(await readFile(themeAssetPath(resources, store.directory, 'gallery/' + name)), { headers: { 'content-type': 'image/png' } })
       }
       if (url.hostname === 'asset') { const path = sourcePath(decodeURIComponent(url.pathname.slice(1)), resources, store); return await localMediaResponse(path, request, mimeTypes[extname(path)] || 'application/octet-stream') }
       if (url.hostname !== 'legacy') return new Response('Not found', { status: 404 })

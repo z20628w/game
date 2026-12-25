@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('studio', {
   save: (profile: Profile) => ipcRenderer.invoke('studio:save', profile),
   remove: (id: string) => ipcRenderer.invoke('studio:remove', id),
   importMedia: (slot?: Slot) => ipcRenderer.invoke('studio:import-media', slot),
+  importThemePack: () => ipcRenderer.invoke('studio:import-theme-pack'),
   shortcut: (id: string) => ipcRenderer.invoke('studio:shortcut', id),
   exportAdapter: (id: string) => ipcRenderer.invoke('studio:export-adapter', id),
   launch: (id: string) => ipcRenderer.invoke('studio:launch', id),

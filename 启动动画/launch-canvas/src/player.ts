@@ -113,7 +113,8 @@ window.__launchCanvasPlayerHandoff = {
     if (video) {
       video.pause()
       const seconds = frameTimes.get(video) ?? video.currentTime
-      await seekVideo(video, seconds)
+      // 影片已经停在可见片尾，只有同步用的循环播放器需要重新定位。
+      if (loopVideo) await seekVideo(video, seconds)
       return { source: data.videoTimeline?.backgroundSource ?? data.source, seconds, video: true }
     }
     return { source: data.source, seconds: 0, video: false }
@@ -144,7 +145,6 @@ window.player.onPlay(() => {
   } else timer = window.setTimeout(() => void finish(), data.durationMs)
 })
 function skip() {
-  window.player.skip()
   void finish()
 }
 document.querySelector('#skip')!.addEventListener('click', skip)
@@ -180,6 +180,7 @@ async function load() {
   if (data.kind === 'legacy') { const frame = document.createElement('iframe'); frame.title = '经典完整开场'; frame.src = data.source.startsWith('gallery:') ? data.url : 'lc-media://legacy/index.html?embedded&duration=' + data.durationMs; media = frame; scene.append(frame); return }
   if (data.kind === 'video') {
     const video = await createVideo(data.url, data.fit); media = video
+    if (data.playVideoTail) await seekVideo(video, video.duration - data.durationMs / 1000)
     video.addEventListener('ended', () => void finish())
     if (data.videoTimeline) { loopVideo = await createVideo(data.videoTimeline.backgroundURL, data.videoTimeline.fit, true); await seekVideo(loopVideo, data.videoTimeline.loopEntrySeconds) }
   } else { const image = document.createElement('img'); image.alt = data.name; image.style.objectFit = data.fit; image.src = data.url; media = image; scene.append(image); await image.decode() }

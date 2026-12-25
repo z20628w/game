@@ -54,6 +54,36 @@ const { Store } = require('../dist/store')
     await applyBackground(client, profile, resolve('resources'), store)
     await page.waitForFunction(() => document.querySelector('video')?.currentTime > .2)
     assert.equal(await page.locator('#aemeath-living-wallpaper').count(), 1)
+    profile.background.source = 'curated:dsh-833718610216:background'
+    await applyBackground(client, profile, resolve('resources'), store, true)
+    assert.ok(await page.evaluate(() => document.querySelector('#aemeath-living-wallpaper')?.src.startsWith('data:image/png;')))
+    await page.evaluate(() => {
+      const descriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
+      window.gifRequests = 0
+      Object.defineProperty(HTMLImageElement.prototype, 'src', { ...descriptor, set(value) {
+        if (!value.startsWith('data:image/gif;')) return descriptor.set.call(this, value)
+        this.removeAttribute('src')
+        window.gifRequests++
+        setTimeout(() => descriptor.set.call(this, value), 600)
+      } })
+    })
+    const hasPaintedPicture = () => page.evaluate(() => {
+      const image = document.querySelector('#aemeath-living-wallpaper')
+      return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && getComputedStyle(image).visibility === 'visible'
+    })
+    await page.evaluate(() => window.__launchCanvasBackground.resume())
+    await page.waitForFunction(() => window.gifRequests === 1)
+    assert.ok(await hasPaintedPicture(), '恢复时 GIF 首帧尚未解码，已绘制的背景必须继续显示')
+    await page.waitForFunction(() => document.querySelector('#aemeath-living-wallpaper')?.src.startsWith('data:image/gif;'))
+
+    profile.background.source = 'curated:wynneceles-codex:background'
+    const applying = applyBackground(client, profile, resolve('resources'), store)
+    void applying.catch(() => {})
+    await page.waitForFunction(() => window.gifRequests === 2)
+    assert.ok(await hasPaintedPicture(), '切换背景时应先加载新素材，再移除旧背景')
+    await applying
+    assert.equal(await page.locator('#aemeath-living-wallpaper').count(), 1)
+
     profile.background.source = 'curated:dsh-691c45f8f036:background'
     const waitForGif = () => page.waitForFunction(() => {
       const image = document.querySelector('#aemeath-living-wallpaper')
@@ -104,7 +134,7 @@ const { Store } = require('../dist/store')
     assert.deepEqual(foreground.missing,{action:'foreground',background:'failed'})
     assert.equal(foreground.players,0,'窗口已打开时不能播放动画')
     assert.ok(foreground.messages.some(message=>message.includes('本次运行没有可用的背景接口')))
-    const report = { passed: true, checks: ['只读确认 WorkBuddy 安装身份；仅在独立测试页面验证渲染', '本机 CDP 页面连接', '人物动态背景连续绘制', '选择器透明背景', '视频背景播放', '替换背景不叠加', '使用内置已确认规则', '关闭背景还原页面','WorkBuddy 首页容器透明且输入框弹窗保留底色','已打开窗口直接置前并应用背景，不创建播放器','缺少本次运行接口时明确提示失败'] }
+    const report = { passed: true, checks: ['只读确认 WorkBuddy 安装身份；仅在独立测试页面验证渲染', '本机 CDP 页面连接', '人物动态背景连续绘制', '选择器透明背景', '视频背景播放', 'GIF 解码延迟时旧画面仍可见', '替换背景不叠加', '使用内置已确认规则', '关闭背景还原页面','WorkBuddy 首页容器透明且输入框弹窗保留底色','已打开窗口直接置前并应用背景，不创建播放器','缺少本次运行接口时明确提示失败'] }
     await writeFile('preview/background-smoke.json', JSON.stringify(report, null, 2)); console.log(JSON.stringify(report))
   } finally { client?.close(); if(manager)await manager.close(); await application.close() }
 })().catch(error => { console.error(error); process.exitCode = 1 })

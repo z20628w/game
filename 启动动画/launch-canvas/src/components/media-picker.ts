@@ -1,10 +1,11 @@
 import { assetExtensions, mediaURL, type Asset, type Slot } from '../shared'
-import { curatedSource, curatedThemes } from '../curated'
+import { curatedSource, materialName, type CuratedTheme } from '../curated'
 import { icon, toast } from '../ui'
 
 interface MediaPickerOptions {
   slot: Slot
   assets: Asset[]
+  themes: CuratedTheme[]
   source: string
   title: string
   onGallery: () => void
@@ -15,15 +16,15 @@ type MediaChoice = Pick<Asset, 'id' | 'name' | 'kind'> & { source: string }
 
 export function openMediaPicker(options: MediaPickerOptions) {
   const background = options.slot === 'background'
-  const builtInImages: MediaChoice[] = background ? curatedThemes.map(theme => ({
-    id: theme.id, name: theme.name + ' · 内置 GIF', kind: 'image', source: curatedSource(theme, 'background')
+  const builtInImages: MediaChoice[] = background ? options.themes.map(theme => ({
+    id: theme.id, name: materialName(theme.name), kind: 'image', source: curatedSource(theme, 'background')
   })) : []
   const extensions = assetExtensions(options.slot)
   const choices = () => [
     ...builtInImages,
     ...options.assets
       .filter(asset => !background || (asset.kind === 'image' && extensions.includes(asset.extension.slice(1).toLowerCase())))
-      .map(asset => ({ id: asset.id, name: asset.name, kind: asset.kind, source: 'asset:' + asset.id }))
+      .map(asset => ({ id: asset.id, kind: asset.kind, name: materialName(asset.name), source: 'asset:' + asset.id }))
   ]
   const dialog = document.createElement('dialog')
   dialog.className = 'media-picker'

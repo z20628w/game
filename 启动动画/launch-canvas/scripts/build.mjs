@@ -16,6 +16,21 @@ await new Promise((done,reject)=>{const child=spawn(compiler,['/nologo','/target
 await new Promise((done,reject)=>{const child=spawn(compiler,['/nologo','/target:exe','/out:'+resolve('resources/native/PortOwner.exe'),resolve('native/PortOwner.cs')],{stdio:'inherit',windowsHide:true});child.on('error',reject);child.on('exit',code=>code===0?done():reject(Error('端口校验助手编译失败')))})
 await build({entryPoints:['src/main.ts','src/preload.ts','src/player-preload.ts','src/domain.ts','src/shortcuts.ts','src/store.ts','src/detection.ts','src/background.ts','src/cdp.ts','src/catalog.ts','src/video-catalog.ts','src/media-response.ts','src/calibration-rules.ts','src/background-policy.ts'],bundle:true,platform:'node',format:'cjs',target:'node22',external:['electron','original-fs'],outdir:'dist',sourcemap:true})
 const require=createRequire(import.meta.url),{videoThemes}=require(resolve('dist/video-catalog.js')),{galleryThemes}=require(resolve('dist/catalog.js'))
+const curated=JSON.parse(await readFile('resources/curated/themes.json','utf8'))
+const defaults=JSON.parse(await readFile('resources/curated/defaults.json','utf8'))
+const packaging=JSON.parse(await readFile('package.json','utf8'))
+const bundled=packaging.build.extraResources[0].filter.filter(pattern=>/^curated\/[^/]+\/\*\*\/\*$/.test(pattern)).map(pattern=>pattern.split('/')[1])
+if (new Set(defaults.included).size!==defaults.included.length || !defaults.included.includes(defaults.selected) ||
+    defaults.included.some(id=>!curated.some(theme=>theme.id===id)) ||
+    JSON.stringify([...bundled].sort())!==JSON.stringify([...defaults.included].sort())) throw Error('默认主题与安装包资源清单不一致')
+for (const theme of curated) {
+  const assets = [theme.coldFile, 'background.gif', 'anchor.png', 'poster.jpg']
+  if (!theme.warmFromCold) assets.push('warm.mp4')
+  for (const asset of assets) {
+    const path = resolve('resources/curated', theme.id, asset)
+    if (!(await stat(path)).isFile()) throw Error('主题素材缺失：' + path)
+  }
+}
 const videoManifest=JSON.parse(await readFile('resources/gallery/video-manifest.json','utf8'))
 if(videoManifest.version!==1||!videoManifest.themes||Array.isArray(videoManifest.themes))throw Error('视频图库清单格式无效')
 for(const [id,value] of Object.entries(videoManifest.themes)){

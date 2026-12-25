@@ -12,6 +12,7 @@ async function run() {
   const app = await _electron.launch({executablePath,args:packaged ? [] : ['.'],env})
   try {
     const page = await app.firstWindow()
+    const manifest = JSON.parse(await readFile('resources/curated/themes.json','utf8'))
     await page.waitForSelector('#open-gallery')
     const chooseImportFile = file => app.evaluate(({dialog},path) => {
       dialog.showOpenDialog = async (_parent, options) => {
@@ -19,6 +20,21 @@ async function run() {
         return {canceled:false,filePaths:[path]}
       }
     },file)
+    if (packaged) {
+      const version = require('../package.json').version
+      assert.equal((await page.evaluate(() => window.studio.snapshot())).themePackInstalled, false)
+      assert.match(await page.locator('#open-gallery').innerText(), /7 套/)
+      const initial = (await page.evaluate(() => window.studio.snapshot())).database.profiles[0]
+      for (const slot of ['cold','warm','background']) assert.equal(initial[slot].source, 'curated:dsh-833718610216:' + slot)
+      await page.click('#open-gallery')
+      assert.equal(await page.locator('[data-theme][aria-pressed="true"] strong').innerText(), '水墨丹青')
+      const names = await page.locator('[data-theme] strong').allInnerTexts()
+      assert.deepEqual(names, ['水墨丹青', 'DeepSeek 品牌', 'DeepSeek 4K 开屏', '月下持剑少女', '星空塔罗龙娘', 'Gemini 双剑少女', '深海弓手'])
+      await page.keyboard.press('Escape')
+      await chooseImportFile(resolve('release', version, `LaunchCanvas-Themes-Local-${version}.zip`))
+      await page.click('#import-theme-pack')
+      await page.locator('#import-theme-pack').waitFor({ state: 'detached', timeout: 120000 })
+    }
     const videoFile = resolve('resources/curated/dragon-original/cold.mp4')
     const gifFile = resolve('resources/curated/dragon-original/background.gif')
     await chooseImportFile(videoFile)
@@ -28,7 +44,8 @@ async function run() {
     await page.click('#import-media')
     assert.equal(await page.locator(`[data-asset="${storedVideo.id}"]`).count(),0)
     assert.equal(await page.locator('.picker-stage video').count(),0)
-    assert.equal(await page.locator('[data-source^="curated:"]').count(),24)
+    assert.equal(await page.locator('[data-source="curated:dsh-833718610216:background"]').innerText(), '水墨丹青')
+    assert.equal(await page.locator('[data-source^="curated:"]').count(),manifest.length)
     await page.fill('#picker-search','cold.mp4')
     assert.equal(await page.locator('.picker-list button').count(),0)
     await assert.rejects(page.evaluate(() => window.studio.importMedia('background')), /软件背景请选择 GIF 或静态图片/)
@@ -50,10 +67,20 @@ async function run() {
       await page.keyboard.press('Escape')
       await page.waitForSelector('.media-picker',{state:'detached'})
     }
+    assert.ok(manifest.every(theme => theme.warmMs === 3000))
+    assert.match(await page.locator('#open-gallery').innerText(), /默认 7 套/)
     await page.click('#open-gallery')
-    const manifest = JSON.parse(await readFile('resources/curated/themes.json','utf8'))
-    assert.equal(await page.locator('[data-theme]').count(),24)
-    for (const [category,count] of [['开屏',10],['屏保',7],['背景',6],['原龙娘',1]]) {
+    assert.equal(await page.locator('[data-theme]').count(),7)
+    assert.equal(await page.locator('[data-theme][aria-pressed="true"] strong').innerText(),'水墨丹青')
+    assert.ok((await page.locator('[data-theme] strong').allInnerTexts()).every(name=>!name.includes('·')))
+    await page.fill('#gallery-search','星海之心')
+    assert.equal(await page.locator('[data-theme] strong').innerText(),'星海之心')
+    assert.equal(await page.locator('[data-filter="全部"]').getAttribute('aria-pressed'),'true')
+    await page.fill('#gallery-search','')
+    await page.click('[data-filter="全部"]')
+    assert.equal(await page.locator('[data-theme]').count(),manifest.length)
+    for (const category of new Set(manifest.map(theme => theme.category))) {
+      const count = manifest.filter(theme => theme.category === category).length
       await page.click('[data-filter="'+category+'"]')
       assert.equal(await page.locator('[data-theme]').count(),count)
     }
@@ -100,7 +127,7 @@ async function run() {
           return img.naturalWidth>0 && r.headers.get('content-type').includes('image/gif')
         }))
       } else {
-        const seconds = (slot === 'cold' ? theme.coldMs : theme.warmMs)/1000
+        const seconds = (slot === 'cold' || theme.warmFromCold ? theme.coldMs : theme.warmMs)/1000
         await player.waitForFunction(expected => {
           const video = document.querySelector('#scene video')
           return video && Math.abs(video.duration-expected)<.06 && video.currentTime>expected-.5
@@ -113,6 +140,8 @@ async function run() {
     await page.click('#apply-all')
     await page.click('#save')
     await page.waitForFunction(()=>document.querySelector('#save-state')?.textContent==='配置已保存在本机')
+    assert.match(await page.locator('.asset-row').innerText(), /补充主题 · 已导入/)
+    assert.match(await page.locator('[data-slot="warm"]').innerText(), /3\.0 秒/)
     const {profiles}=JSON.parse(await readFile(resolve(directory,'profiles.json'),'utf8'))
     for(const slot of ['cold','warm','background']) {
       assert.equal(profiles[0][slot].source,'curated:'+theme.id+':'+slot)
@@ -136,7 +165,8 @@ async function run() {
       assert.equal(saved.cold.durationMs,theme.coldMs)
       assert.equal(saved.warm.durationMs,theme.warmMs)
     } finally { await reopened.close() }
-    console.log('通过：24 套主题、4K 原版 WebM 播放、MP4 播放至末尾、GIF 解码、整套保存及旧时长迁移')
+    if (packaged) console.log(resolve(directory, 'theme-pack-v2'))
+    console.log(`通过：${manifest.length} 套主题、4K 原版 WebM 播放、MP4 播放至末尾、GIF 解码、整套保存及旧时长迁移`)
   } finally { await app.close() }
 }
 run().catch(error=>{console.error(error);process.exitCode=1})

@@ -19,16 +19,55 @@ export async function resolveWindowBinding(adapter:Adapter):Promise<Adapter>{
   if(!adapter.executable||!await exists(adapter.executable))return copy
   if(auxiliaryExecutable.test(basename(adapter.executable))&&!adapter.windowExecutable)return copy
   if(!copy.windowExecutable&&!await chromiumRuntime(dirname(copy.executable))){
+    const root=dirname(copy.executable)
     const nested=[]
-    for(const sub of ['app','bin']){const file=join(dirname(copy.executable),sub,basename(copy.executable));if(await exists(file)&&await chromiumRuntime(dirname(file)))nested.push(file)}
-    if(nested.length===1){
+    for(const sub of ['app','bin']){const file=join(root,sub,basename(copy.executable));if(await exists(file)&&await chromiumRuntime(dirname(file)))nested.push(file)}
+
+    // versions/<x.y.z>/ 中带 Chromium 运行时的窗口程序候选：只认一级子目录且版本名严格为纯数字点分
+    const versionRoot=resolve(root,'versions')
+    const versioned:{exe:string;version:string;parts:number[]}[]=[]
+    if(await exists(versionRoot)){
+      const entries=await readdir(versionRoot,{withFileTypes:true}).catch(()=>[])
+      for(const entry of entries){
+        if(!entry.isDirectory())continue
+        if(!/^\d+(\.\d+)*$/.test(entry.name))continue
+        const dir=resolve(versionRoot,entry.name)
+        if(dirname(dir)!==versionRoot||basename(dir)!==entry.name)continue
+        if(!await chromiumRuntime(dir))continue
+        for(const name of await readdir(dir).catch(()=>[])){
+          if(!/\.exe$/i.test(name))continue
+          if(auxiliaryExecutable.test(name))continue
+          const exe=join(dir,name)
+          const info=await stat(exe).catch(()=>null)
+          if(!info?.isFile())continue
+          versioned.push({exe,version:entry.name,parts:entry.name.split('.').map(value=>Number(value))})
+        }
+      }
+      versioned.sort((left,right)=>{
+        const length=Math.max(left.parts.length,right.parts.length)
+        for(let index=0;index<length;index+=1){
+          const diff=(left.parts[index]??0)-(right.parts[index]??0)
+          if(diff!==0)return diff
+        }
+        return 0
+      })
+    }
+    const newest=versioned[versioned.length-1]
+
+    if(nested.length===1||newest){
       const literal="'"+copy.executable.replace(/'/g,"''")+"'"
       const script=`[Console]::OutputEncoding=[Text.Encoding]::UTF8;$v=[Diagnostics.FileVersionInfo]::GetVersionInfo(${literal});Write-Output ($v.ProductName+' '+$v.FileDescription+' '+$v.OriginalFilename)`
       const metadata=await run('powershell.exe',['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(script,'utf16le').toString('base64')],{windowsHide:true,timeout:4000}).then(result=>result.stdout).catch(()=>'')
+      const bind=(file:string,note:string)=>{
+        copy.windowExecutable=file
+        copy.evidence.push(note)
+        copy.files.push({path:file,purpose:'窗口监测程序',action:'核对主进程与窗口归属，不改写'})
+      }
       if(/launcher|启动器|启动程序/i.test(metadata)){
-        copy.windowExecutable=nested[0]
-        copy.evidence.push('启动文件标注为启动器；已将同安装目录内的实际窗口程序单独绑定')
-        copy.files.push({path:nested[0],purpose:'窗口监测程序',action:'核对主进程与窗口归属，不改写'})
+        if(newest)bind(newest.exe,'启动文件标注为启动器；已将 versions 目录内最高版本（'+newest.version+'）的窗口程序单独绑定')
+        else bind(nested[0],'启动文件标注为启动器；已将同安装目录内的实际窗口程序单独绑定')
+      }else if(newest&&versioned.length===1){
+        bind(newest.exe,'versions 目录内窗口程序候选唯一（'+newest.version+'）；已直接绑定该版本目录下的窗口程序')
       }
     }
   }

@@ -5,7 +5,7 @@
     "category": "原龙娘",
     "coldFile": "cold.mp4",
     "coldMs": 14101,
-    "warmMs": 10000,
+    "warmMs": 3000,
     "backgroundLabel": "原片第 3.25 至 4 秒 · 柔和往返 GIF"
   },
   {
@@ -14,8 +14,9 @@
     "category": "开屏",
     "coldFile": "cold.mp4",
     "coldMs": 8050,
-    "warmMs": 8050,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-691c45f8f036",
@@ -23,8 +24,9 @@
     "category": "开屏",
     "coldFile": "cold.mp4",
     "coldMs": 7050,
-    "warmMs": 7050,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-1703d5e0de6a",
@@ -32,8 +34,9 @@
     "category": "开屏",
     "coldFile": "cold.mp4",
     "coldMs": 7050,
-    "warmMs": 7050,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-0fabf6391d24",
@@ -41,8 +44,9 @@
     "category": "开屏",
     "coldFile": "cold.mp4",
     "coldMs": 7050,
-    "warmMs": 7050,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-05f22701809e",
@@ -50,8 +54,9 @@
     "category": "开屏",
     "coldFile": "cold.webm",
     "coldMs": 4000,
-    "warmMs": 4000,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-8510ffa74c88",
@@ -59,8 +64,9 @@
     "category": "开屏",
     "coldFile": "cold.mp4",
     "coldMs": 8064,
-    "warmMs": 8064,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-be993fa107e1",
@@ -68,7 +74,7 @@
     "category": "开屏",
     "coldFile": "cold.mp4",
     "coldMs": 15104,
-    "warmMs": 10000,
+    "warmMs": 3000,
     "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
   },
   {
@@ -77,7 +83,7 @@
     "category": "开屏",
     "coldFile": "cold.mp4",
     "coldMs": 12417,
-    "warmMs": 10000,
+    "warmMs": 3000,
     "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
   },
   {
@@ -86,8 +92,9 @@
     "category": "开屏",
     "coldFile": "cold.mp4",
     "coldMs": 15000,
-    "warmMs": 10000,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-9a43fdc6723f",
@@ -95,7 +102,7 @@
     "category": "开屏",
     "coldFile": "cold.mp4",
     "coldMs": 18088,
-    "warmMs": 10000,
+    "warmMs": 3000,
     "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
   },
   {
@@ -104,8 +111,9 @@
     "category": "屏保",
     "coldFile": "cold.mp4",
     "coldMs": 5851,
-    "warmMs": 5851,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-127acb3ab264",
@@ -113,8 +121,9 @@
     "category": "屏保",
     "coldFile": "cold.mp4",
     "coldMs": 6269,
-    "warmMs": 6269,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-cb8490868b76",
@@ -122,8 +131,9 @@
     "category": "屏保",
     "coldFile": "cold.mp4",
     "coldMs": 8064,
-    "warmMs": 8064,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-39ac237f8e12",
@@ -131,8 +141,9 @@
     "category": "屏保",
     "coldFile": "cold.mp4",
     "coldMs": 6080,
-    "warmMs": 6080,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-06d00ae06397",
@@ -140,8 +151,9 @@
     "category": "屏保",
     "coldFile": "cold.mp4",
     "coldMs": 8064,
-    "warmMs": 8064,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-e42a2ee793d9",
@@ -149,8 +161,9 @@
     "category": "屏保",
     "coldFile": "cold.mp4",
     "coldMs": 8064,
-    "warmMs": 8064,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-fdd2acdafeea",
@@ -158,8 +171,9 @@
     "category": "屏保",
     "coldFile": "cold.mp4",
     "coldMs": 5056,
-    "warmMs": 5056,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-a3c3b502644b",
@@ -167,8 +181,9 @@
     "category": "背景",
     "coldFile": "cold.mp4",
     "coldMs": 20000,
-    "warmMs": 10000,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-0ec202b521fb",
@@ -176,8 +191,9 @@
     "category": "背景",
     "coldFile": "cold.mp4",
     "coldMs": 20000,
-    "warmMs": 10000,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-85148cf8e12f",
@@ -185,8 +201,9 @@
     "category": "背景",
     "coldFile": "cold.mp4",
     "coldMs": 22633,
-    "warmMs": 10000,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF",
+    "warmFromCold": true
   },
   {
     "id": "dsh-833718610216",
@@ -194,8 +211,8 @@
     "category": "背景",
     "coldFile": "cold.mp4",
     "coldMs": 25333,
-    "warmMs": 10000,
-    "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+    "warmMs": 3000,
+    "backgroundLabel": "原片第 21 至 24 秒 · 往返 GIF"
   },
   {
     "id": "dsh-04a100522b88",
@@ -203,7 +220,7 @@
     "category": "背景",
     "coldFile": "cold.mp4",
     "coldMs": 35458,
-    "warmMs": 10000,
+    "warmMs": 3000,
     "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
   },
   {
@@ -212,7 +229,46 @@
     "category": "背景",
     "coldFile": "cold.mp4",
     "coldMs": 25458,
-    "warmMs": 10000,
+    "warmMs": 3000,
     "backgroundLabel": "片尾 3 秒 · 正反往返 GIF"
+  },
+  {
+    "id": "wynneceles-claude",
+    "name": "Claude · 月下持剑少女",
+    "category": "应用开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 22333,
+    "warmMs": 3000,
+    "backgroundLabel": "作者原循环 · GIF",
+    "warmFromCold": true
+  },
+  {
+    "id": "wynneceles-codex",
+    "name": "Codex · 星空塔罗龙娘",
+    "category": "应用开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 20300,
+    "warmMs": 3000,
+    "backgroundLabel": "作者原循环 · GIF"
+  },
+  {
+    "id": "wynneceles-antigravity",
+    "name": "Antigravity · Gemini 双剑少女",
+    "category": "应用开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 25267,
+    "warmMs": 3000,
+    "backgroundLabel": "作者原循环 · GIF",
+    "warmFromCold": true
+  },
+  {
+    "id": "wynneceles-deepseek",
+    "name": "DeepSeek Harness · 深海弓手",
+    "category": "应用开屏",
+    "coldFile": "cold.mp4",
+    "coldMs": 12539,
+    "warmMs": 3000,
+    "backgroundLabel": "作者原循环 · GIF",
+    "warmFromCold": true
   }
 ]
